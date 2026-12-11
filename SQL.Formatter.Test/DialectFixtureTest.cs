@@ -10,14 +10,10 @@ namespace SQL.Formatter.Test
 {
     public class DialectFixtureTest
     {
-        public static IEnumerable<object[]> NativeCases() => Cases("NativeDialects", upstream: false);
-
-        public static IEnumerable<object[]> UpstreamCases() => Cases("UpstreamDialects", upstream: true);
-
-        private static IEnumerable<object[]> Cases(string folder, bool upstream)
+        public static IEnumerable<object[]> Cases()
         {
             var compareAll = Environment.GetEnvironmentVariable("SQL_FORMATTER_JS_PARITY") == "1";
-            var directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", folder);
+            var directory = Path.Combine(AppContext.BaseDirectory, "Fixtures");
 
             foreach (var dialect in Dialect.Values)
             {
@@ -27,28 +23,21 @@ namespace SQL.Formatter.Test
 
                 foreach (var test in fixture.RootElement.EnumerateArray())
                 {
-                    var status = upstream ? test.GetProperty("status").GetString() : "matches";
+                    var status = test.GetProperty("status").GetString();
                     if (status == "matches" || (compareAll && status != "upstream-skip"))
                     {
                         var title = test.GetProperty("name").GetString();
                         var source = test.GetProperty("source").GetString();
-                        yield return new object[] { name, $"{title} [{source}]", test.GetProperty("assertions").GetRawText() };
+                        var upstream = test.GetProperty("origin").GetString() == "javascript";
+                        yield return new object[] { name, $"{title} [{source}]", test.GetProperty("assertions").GetRawText(), upstream };
                     }
                 }
             }
         }
 
         [Theory]
-        [MemberData(nameof(UpstreamCases), DisableDiscoveryEnumeration = true)]
-        public void CompareWithUpstream(string dialect, string title, string assertions) =>
-            Check(dialect, title, assertions, upstream: true);
-
-        [Theory]
-        [MemberData(nameof(NativeCases), DisableDiscoveryEnumeration = true)]
-        public void CheckNativeOutput(string dialect, string title, string assertions) =>
-            Check(dialect, title, assertions, upstream: false);
-
-        private static void Check(string dialect, string title, string assertions, bool upstream)
+        [MemberData(nameof(Cases), DisableDiscoveryEnumeration = true)]
+        public void CheckOutput(string dialect, string title, string assertions, bool upstream)
         {
             using var data = JsonDocument.Parse(assertions);
             var differences = data.RootElement.EnumerateArray()

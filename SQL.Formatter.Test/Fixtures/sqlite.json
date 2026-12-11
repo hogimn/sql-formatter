@@ -1,0 +1,2424 @@
+[
+  {
+    "name": "DialectTest.FormatNewDialect",
+    "source": "DialectTest.cs",
+    "origin": "csharp",
+    "status": "matches",
+    "assertions": [
+      {"sql":"insert into t values(x'01') returning [a,b]","options":{"case":"UPPER"},"matcher":"toContain","expected":"[a,b]"},
+      {"sql":"insert into t values(x'01') returning [a,b]","options":{"case":"UPPER"},"matcher":"toContain","expected":"RETURNING"},
+      {"sql":{"sql":"insert into t values(x'01') returning [a,b]","options":{"case":"UPPER"}},"options":{"case":"UPPER"},"matcher":"toBe","expected":{"sql":"insert into t values(x'01') returning [a,b]","options":{"case":"UPPER"}}}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not format text between /* sql-formatter-disable */ and /* sql-formatter-enable */",
+    "source": "features/disableComment.ts:6",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT foo FROM bar;\n/* sql-formatter-disable */\nSELECT foo FROM bar;\n/* sql-formatter-enable */\nSELECT foo FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  foo\nFROM\n  bar;\n\n/* sql-formatter-disable */\nSELECT foo FROM bar;\n/* sql-formatter-enable */\nSELECT\n  foo\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / preserves indentation between /* sql-formatter-disable */ and /* sql-formatter-enable */",
+    "source": "features/disableComment.ts:32",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"/* sql-formatter-disable */\nSELECT\n  foo\n    FROM\n      bar;\n/* sql-formatter-enable */","options":{},"matcher":"toBe","expected":"/* sql-formatter-disable */\nSELECT\n  foo\n    FROM\n      bar;\n/* sql-formatter-enable */"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not format text after /* sql-formatter-disable */ until end of file",
+    "source": "features/disableComment.ts:52",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT foo FROM bar;\n/* sql-formatter-disable */\nSELECT foo FROM bar;\n\nSELECT foo FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  foo\nFROM\n  bar;\n\n/* sql-formatter-disable */\nSELECT foo FROM bar;\n\nSELECT foo FROM bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not parse code between disable/enable comments",
+    "source": "features/disableComment.ts:74",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT /*sql-formatter-disable*/ ?!{}[] /*sql-formatter-enable*/ FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  /*sql-formatter-disable*/ ?!{}[] /*sql-formatter-enable*/\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CASE ... WHEN with a blank expression",
+    "source": "features/case.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"CASE WHEN opt = 'foo' THEN 1 WHEN opt = 'bar' THEN 2 WHEN opt = 'baz' THEN 3 ELSE 4 END;","options":{},"matcher":"toBe","expected":"CASE\n  WHEN opt = 'foo' THEN 1\n  WHEN opt = 'bar' THEN 2\n  WHEN opt = 'baz' THEN 3\n  ELSE 4\nEND;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CASE ... WHEN with an expression",
+    "source": "features/case.ts:21",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CASE trim(sqrt(2)) WHEN 'one' THEN 1 WHEN 'two' THEN 2 WHEN 'three' THEN 3 ELSE 4 END;","options":{},"matcher":"toBe","expected":"CASE trim(sqrt(2))\n  WHEN 'one' THEN 1\n  WHEN 'two' THEN 2\n  WHEN 'three' THEN 3\n  ELSE 4\nEND;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CASE ... WHEN inside SELECT",
+    "source": "features/case.ts:36",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT foo, bar, CASE baz WHEN 'one' THEN 1 WHEN 'two' THEN 2 ELSE 3 END FROM tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  foo,\n  bar,\n  CASE baz\n    WHEN 'one' THEN 1\n    WHEN 'two' THEN 2\n    ELSE 3\n  END\nFROM\n  tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / recognizes lowercase CASE ... END",
+    "source": "features/case.ts:55",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"case when opt = 'foo' then 1 else 2 end;","options":{},"matcher":"toBe","expected":"case\n  when opt = 'foo' then 1\n  else 2\nend;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / ignores words CASE and END inside other strings",
+    "source": "features/case.ts:67",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT CASEDATE, ENDDATE FROM table1;","options":{},"matcher":"toBe","expected":"SELECT\n  CASEDATE,\n  ENDDATE\nFROM\n  table1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / properly converts to uppercase in case statements",
+    "source": "features/case.ts:79",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"case trim(sqrt(my_field)) when 'one' then 1 when 'two' then 2 when 'three' then 3 else 4 end;","options":{"keywordCase":"upper","functionCase":"upper"},"matcher":"toBe","expected":"CASE TRIM(SQRT(my_field))\n  WHEN 'one' THEN 1\n  WHEN 'two' THEN 2\n  WHEN 'three' THEN 3\n  ELSE 4\nEND;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / handles edge case of ending inline block with END",
+    "source": "features/case.ts:97",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"select sum(case a when foo then bar end) from quaz","options":{},"matcher":"toBe","expected":"select\n  sum(\n    case a\n      when foo then bar\n    end\n  )\nfrom\n  quaz"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CASE with comments",
+    "source": "features/case.ts:112",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT CASE /*c1*/ foo /*c2*/\n      WHEN /*c3*/ 1 /*c4*/ THEN /*c5*/ 2 /*c6*/\n      ELSE /*c7*/ 3 /*c8*/\n      END;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  CASE /*c1*/ foo /*c2*/\n    WHEN /*c3*/ 1 /*c4*/ THEN /*c5*/ 2 /*c6*/\n    ELSE /*c7*/ 3 /*c8*/\n  END;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CASE with comments inside sub-expressions",
+    "source": "features/case.ts:129",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT CASE foo + /*c1*/ bar\n      WHEN 1 /*c2*/ + 1 THEN 2 /*c2*/ * 2\n      ELSE 3 - /*c3*/ 3\n      END;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  CASE foo + /*c1*/ bar\n    WHEN 1 /*c2*/ + 1 THEN 2 /*c2*/ * 2\n    ELSE 3 - /*c3*/ 3\n  END;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CASE with identStyle:tabularLeft",
+    "source": "features/case.ts:146",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT CASE foo WHEN 1 THEN bar ELSE baz END;","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"SELECT    CASE foo\n                    WHEN 1 THEN bar\n                    ELSE baz\n          END;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CASE with identStyle:tabularRight",
+    "source": "features/case.ts:159",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT CASE foo WHEN 1 THEN bar ELSE baz END;","options":{"indentStyle":"tabularRight"},"matcher":"toBe","expected":"   SELECT CASE foo\n                    WHEN 1 THEN bar\n                    ELSE baz\n          END;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats nested case expressions",
+    "source": "features/case.ts:176",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT\n        CASE\n          CASE foo WHEN 1 THEN 11 ELSE 22 END\n          WHEN 11 THEN 110\n          WHEN 22 THEN 220\n          ELSE 123\n        END\n      FROM\n        tbl;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  CASE CASE foo\n      WHEN 1 THEN 11\n      ELSE 22\n    END\n    WHEN 11 THEN 110\n    WHEN 22 THEN 220\n    ELSE 123\n  END\nFROM\n  tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats between inside case expression",
+    "source": "features/case.ts:204",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n    SELECT CASE WHEN x1 BETWEEN 1 AND 12 THEN '' END c1;\n  ","options":{},"matcher":"toBe","expected":"SELECT\n  CASE\n    WHEN x1 BETWEEN 1 AND 12 THEN ''\n  END c1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats WITH clause with multiple Common Table Expressions (CTE)",
+    "source": "features/with.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n      WITH\n      cte_1 AS (\n        SELECT a FROM b WHERE c = 1\n      ),\n      cte_2 AS (\n        SELECT c FROM d WHERE e = 2\n      ),\n      final AS (\n        SELECT * FROM cte_1 LEFT JOIN cte_2 ON b = d\n      )\n      SELECT * FROM final;\n    ","options":{},"matcher":"toBe","expected":"WITH\n  cte_1 AS (\n    SELECT\n      a\n    FROM\n      b\n    WHERE\n      c = 1\n  ),\n  cte_2 AS (\n    SELECT\n      c\n    FROM\n      d\n    WHERE\n      e = 2\n  ),\n  final AS (\n    SELECT\n      *\n    FROM\n      cte_1\n      LEFT JOIN cte_2 ON b = d\n  )\nSELECT\n  *\nFROM\n  final;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats WITH clause with parameterized CTE",
+    "source": "features/with.ts:52",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      WITH cte_1(id, parent_id) AS (\n        SELECT id, parent_id\n        FROM tab1\n        WHERE parent_id IS NULL\n      )\n      SELECT id, parent_id FROM cte_1;\n    ","options":{},"matcher":"toBe","expected":"WITH\n  cte_1 (id, parent_id) AS (\n    SELECT\n      id,\n      parent_id\n    FROM\n      tab1\n    WHERE\n      parent_id IS NULL\n  )\nSELECT\n  id,\n  parent_id\nFROM\n  cte_1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indents with 2 spaces by default",
+    "source": "options/tabWidth.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT count(*),Column1 FROM Table1;","options":{},"matcher":"toBe","expected":"SELECT\n  count(*),\n  Column1\nFROM\n  Table1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports indenting with 4 spaces",
+    "source": "options/tabWidth.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT count(*),Column1 FROM Table1;","options":{"tabWidth":4},"matcher":"toBe","expected":"SELECT\n    count(*),\n    Column1\nFROM\n    Table1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports indenting with tabs",
+    "source": "options/useTabs.ts:4",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT count(*),Column1 FROM Table1;","options":{"useTabs":true},"matcher":"toBe","expected":"SELECT\n\tcount(*),\n\tColumn1\nFROM\n\tTable1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / ignores tabWidth when useTabs is enabled",
+    "source": "options/useTabs.ts:12",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT count(*),Column1 FROM Table1;","options":{"useTabs":true,"tabWidth":10},"matcher":"toBe","expected":"SELECT\n\tcount(*),\n\tColumn1\nFROM\n\tTable1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / preserves keyword case by default",
+    "source": "options/keywordCase.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select distinct * frOM foo left JOIN bar WHERe cola > 1 and colb = 3","options":{},"matcher":"toBe","expected":"select distinct\n  *\nfrOM\n  foo\n  left JOIN bar\nWHERe\n  cola > 1\n  and colb = 3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts keywords to uppercase",
+    "source": "options/keywordCase.ts:20",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select distinct * frOM foo left JOIN mycol WHERe cola > 1 and colb = 3","options":{"keywordCase":"upper"},"matcher":"toBe","expected":"SELECT DISTINCT\n  *\nFROM\n  foo\n  LEFT JOIN mycol\nWHERE\n  cola > 1\n  AND colb = 3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts keywords to lowercase",
+    "source": "options/keywordCase.ts:39",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select distinct * frOM foo left JOIN bar WHERe cola > 1 and colb = 3","options":{"keywordCase":"lower"},"matcher":"toBe","expected":"select distinct\n  *\nfrom\n  foo\n  left join bar\nwhere\n  cola > 1\n  and colb = 3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not uppercase keywords inside strings",
+    "source": "options/keywordCase.ts:55",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select 'distinct' as foo","options":{"keywordCase":"upper"},"matcher":"toBe","expected":"SELECT\n  'distinct' AS foo"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / treats dot-seperated keywords as plain identifiers",
+    "source": "options/keywordCase.ts:65",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"select table.and from set.select","options":{"keywordCase":"upper"},"matcher":"toBe","expected":"SELECT\n  table.and\nFROM\n  set.select"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats multi-word reserved clauses into single line",
+    "source": "options/keywordCase.ts:78",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select * from mytable\n      inner\n      join\n      mytable2 on mytable1.col1 = mytable2.col1\n      where mytable2.col1 = 5\n      group\n      bY mytable1.col2\n      order\n      by\n      mytable2.col3;","options":{"keywordCase":"upper"},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  mytable\n  INNER JOIN mytable2 ON mytable1.col1 = mytable2.col1\nWHERE\n  mytable2.col1 = 5\nGROUP BY\n  mytable1.col2\nORDER BY\n  mytable2.col3;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / preserves identifier case by default",
+    "source": "options/identifierCase.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select Abc, 'mytext' as MyText from tBl1 left join Tbl2 where colA > 1 and colB = 3","options":{},"matcher":"toBe","expected":"select\n  Abc,\n  'mytext' as MyText\nfrom\n  tBl1\n  left join Tbl2\nwhere\n  colA > 1\n  and colB = 3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts identifiers to uppercase",
+    "source": "options/identifierCase.ts:24",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"select Abc, 'mytext' as MyText from tBl1 left join Tbl2 where colA > 1 and colB = 3","options":{"identifierCase":"upper"},"matcher":"toBe","expected":"select\n  ABC,\n  'mytext' as MYTEXT\nfrom\n  TBL1\n  left join TBL2\nwhere\n  COLA > 1\n  and COLB = 3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts identifiers to lowercase",
+    "source": "options/identifierCase.ts:43",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"select Abc, 'mytext' as MyText from tBl1 left join Tbl2 where colA > 1 and colB = 3","options":{"identifierCase":"lower"},"matcher":"toBe","expected":"select\n  abc,\n  'mytext' as mytext\nfrom\n  tbl1\n  left join tbl2\nwhere\n  cola > 1\n  and colb = 3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not uppercase quoted identifiers",
+    "source": "options/identifierCase.ts:62",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"select \"abc\" as foo","options":{"identifierCase":"upper"},"matcher":"toBe","expected":"select\n  \"abc\" as FOO"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts multi-part identifiers to uppercase",
+    "source": "options/identifierCase.ts:72",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"select Abc from Part1.Part2.Part3","options":{"identifierCase":"upper"},"matcher":"toBe","expected":"select\n  ABC\nfrom\n  PART1.PART2.PART3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / function names are not effected by identifierCase option",
+    "source": "options/identifierCase.ts:82",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"select count(*) from tbl","options":{"identifierCase":"upper"},"matcher":"toBe","expected":"select\n  count(*)\nfrom\n  TBL"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / preserves function name case by default",
+    "source": "options/functionCase.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT MiN(price) AS min_price, Cast(item_code AS INT) FROM products","options":{},"matcher":"toBe","expected":"SELECT\n  MiN(price) AS min_price,\n  Cast(item_code AS INT)\nFROM\n  products"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts function names to uppercase",
+    "source": "options/functionCase.ts:17",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT MiN(price) AS min_price, Cast(item_code AS INT) FROM products","options":{"functionCase":"upper"},"matcher":"toBe","expected":"SELECT\n  MIN(price) AS min_price,\n  CAST(item_code AS INT)\nFROM\n  products"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts function names to lowercase",
+    "source": "options/functionCase.ts:30",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT MiN(price) AS min_price, Cast(item_code AS INT) FROM products","options":{"functionCase":"lower"},"matcher":"toBe","expected":"SELECT\n  min(price) AS min_price,\n  cast(item_code AS INT)\nFROM\n  products"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports standard mode",
+    "source": "options/indentStyle.ts:14",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n    SELECT COUNT(a.column1), MAX(b.column2 + b.column3), b.column4 AS four\n    FROM ( SELECT column1, column5 FROM table1 ) a\n    JOIN table2 b ON a.column5 = b.column5\n    WHERE column6 AND column7\n    GROUP BY column4;\n  ","options":{"indentStyle":"standard"},"matcher":"toBe","expected":"SELECT\n  COUNT(a.column1),\n  MAX(b.column2 + b.column3),\n  b.column4 AS four\nFROM\n  (\n    SELECT\n      column1,\n      column5\n    FROM\n      table1\n  ) a\n  JOIN table2 b ON a.column5 = b.column5\nWHERE\n  column6\n  AND column7\nGROUP BY\n  column4;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularLeft / aligns clause keywords to left",
+    "source": "options/indentStyle.ts:39",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"\n    SELECT COUNT(a.column1), MAX(b.column2 + b.column3), b.column4 AS four\n    FROM ( SELECT column1, column5 FROM table1 ) a\n    JOIN table2 b ON a.column5 = b.column5\n    WHERE column6 AND column7\n    GROUP BY column4;\n  ","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"SELECT    COUNT(a.column1),\n          MAX(b.column2 + b.column3),\n          b.column4 AS four\nFROM      (\n          SELECT    column1,\n                    column5\n          FROM      table1\n          ) a\nJOIN      table2 b ON a.column5 = b.column5\nWHERE     column6\nAND       column7\nGROUP BY  column4;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularLeft / handles long keywords",
+    "source": "options/indentStyle.ts:57",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT *\nFROM a\nUNION ALL\nSELECT *\nFROM b\nLEFT OUTER JOIN c;","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"SELECT    *\nFROM      a\nUNION ALL\nSELECT    *\nFROM      b\nLEFT      OUTER JOIN c;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularLeft / correctly indents set operations inside subqueries",
+    "source": "options/indentStyle.ts:81",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT * FROM (\n            SELECT * FROM a\n            UNION ALL\n            SELECT * FROM b) AS tbl;","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"SELECT    *\nFROM      (\n          SELECT    *\n          FROM      a\n          UNION ALL\n          SELECT    *\n          FROM      b\n          ) AS tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularLeft / handles multiple levels of nested queries",
+    "source": "options/indentStyle.ts:102",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT age FROM (SELECT fname, lname, age FROM (SELECT fname, lname FROM persons) JOIN (SELECT age FROM ages)) as mytable;","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"SELECT    age\nFROM      (\n          SELECT    fname,\n                    lname,\n                    age\n          FROM      (\n                    SELECT    fname,\n                              lname\n                    FROM      persons\n                    )\n          JOIN      (\n                    SELECT    age\n                    FROM      ages\n                    )\n          ) as mytable;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularLeft / does not indent semicolon when newlineBeforeSemicolon:true used",
+    "source": "options/indentStyle.ts:129",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT firstname, lastname, age FROM customers;","options":{"indentStyle":"tabularLeft","newlineBeforeSemicolon":true},"matcher":"toBe","expected":"SELECT    firstname,\n          lastname,\n          age\nFROM      customers\n;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularLeft / formats BETWEEN..AND",
+    "source": "options/indentStyle.ts:145",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT * FROM tbl WHERE id BETWEEN 1 AND 5000;","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"SELECT    *\nFROM      tbl\nWHERE     id BETWEEN 1 AND 5000;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularRight / aligns clause keywords to right",
+    "source": "options/indentStyle.ts:157",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"\n    SELECT COUNT(a.column1), MAX(b.column2 + b.column3), b.column4 AS four\n    FROM ( SELECT column1, column5 FROM table1 ) a\n    JOIN table2 b ON a.column5 = b.column5\n    WHERE column6 AND column7\n    GROUP BY column4;\n  ","options":{"indentStyle":"tabularRight"},"matcher":"toBe","expected":"   SELECT COUNT(a.column1),\n          MAX(b.column2 + b.column3),\n          b.column4 AS four\n     FROM (\n             SELECT column1,\n                    column5\n               FROM table1\n          ) a\n     JOIN table2 b ON a.column5 = b.column5\n    WHERE column6\n      AND column7\n GROUP BY column4;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularRight / handles long keywords",
+    "source": "options/indentStyle.ts:177",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT *\nFROM a\nUNION ALL\nSELECT *\nFROM b\nLEFT OUTER JOIN c;","options":{"indentStyle":"tabularRight"},"matcher":"toBe","expected":"   SELECT *\n     FROM a\nUNION ALL\n   SELECT *\n     FROM b\n     LEFT OUTER JOIN c;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indentStyle: tabularRight / formats BETWEEN..AND",
+    "source": "options/indentStyle.ts:203",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT * FROM tbl WHERE id BETWEEN 1 AND 5000;","options":{"indentStyle":"tabularRight"},"matcher":"toBe","expected":"   SELECT *\n     FROM tbl\n    WHERE id BETWEEN 1 AND 5000;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / defaults to single empty line between queries",
+    "source": "options/linesBetweenQueries.ts:6",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT * FROM foo; SELECT * FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo;\n\nSELECT\n  *\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports more empty lines between queries",
+    "source": "options/linesBetweenQueries.ts:21",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT * FROM foo; SELECT * FROM bar;","options":{"linesBetweenQueries":2},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo;\n\n\nSELECT\n  *\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports no empty lines between queries",
+    "source": "options/linesBetweenQueries.ts:37",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM foo; SELECT * FROM bar;","options":{"linesBetweenQueries":0},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo;\nSELECT\n  *\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / throws error when expressionWidth negative number",
+    "source": "options/expressionWidth.ts:6",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT *","options":{"expressionWidth":-2},"matcher":"toThrowErrorMatchingInlineSnapshot","expected":"\"expressionWidth config must be positive number. Received -2 instead.\""}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / throws error when expressionWidth is zero",
+    "source": "options/expressionWidth.ts:14",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT *","options":{"expressionWidth":0},"matcher":"toThrowErrorMatchingInlineSnapshot","expected":"\"expressionWidth config must be positive number. Received 0 instead.\""}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / breaks paranthesized expressions to multiple lines when they exceed expressionWidth",
+    "source": "options/expressionWidth.ts:22",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT product.price + (product.original_price * product.sales_tax) AS total FROM product;","options":{"expressionWidth":40},"matcher":"toBe","expected":"SELECT\n  product.price + (\n    product.original_price * product.sales_tax\n  ) AS total\nFROM\n  product;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / keeps paranthesized expressions on single lines when they do not exceed expressionWidth",
+    "source": "options/expressionWidth.ts:39",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT product.price + (product.original_price * product.sales_tax) AS total FROM product;","options":{"expressionWidth":50},"matcher":"toBe","expected":"SELECT\n  product.price + (product.original_price * product.sales_tax) AS total\nFROM\n  product;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / calculates parenthesized expression length (also considering spaces)",
+    "source": "options/expressionWidth.ts:54",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT (price * tax) AS total FROM table_name WHERE (amount > 25);","options":{"expressionWidth":10,"denseOperators":true},"matcher":"toBe","expected":"SELECT\n  (price*tax) AS total\nFROM\n  table_name\nWHERE\n  (amount>25);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats inline when length of substituted parameters < expressionWidth",
+    "source": "options/expressionWidth.ts:69",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT (?, ?, ?) AS total;","options":{"expressionWidth":11,"paramTypes":{"positional":true},"params":["10","20","30"]},"matcher":"toBe","expected":"SELECT\n  (10, 20, 30) AS total;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats NOT-inline when length of substituted parameters > expressionWidth",
+    "source": "options/expressionWidth.ts:81",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT (?, ?, ?) AS total;","options":{"expressionWidth":11,"paramTypes":{"positional":true},"params":["100","200","300"]},"matcher":"toBe","expected":"SELECT\n  (\n    100,\n    200,\n    300\n  ) AS total;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats lonely semicolon",
+    "source": "options/newlineBeforeSemicolon.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":";","options":{},"matcher":"toBe","expected":";"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not add newline before lonely semicolon when newlineBeforeSemicolon:true",
+    "source": "options/newlineBeforeSemicolon.ts:10",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":";","options":{"newlineBeforeSemicolon":true},"matcher":"toBe","expected":";"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / defaults to semicolon on end of last line",
+    "source": "options/newlineBeforeSemicolon.ts:14",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT a FROM b;","options":{},"matcher":"toBe","expected":"SELECT\n  a\nFROM\n  b;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / places semicolon on the same line as a single-line clause",
+    "source": "options/newlineBeforeSemicolon.ts:34",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT a FROM;","options":{},"matcher":"toBe","expected":"SELECT\n  a\nFROM;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports semicolon on separate line",
+    "source": "options/newlineBeforeSemicolon.ts:43",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT a FROM b;","options":{"newlineBeforeSemicolon":true},"matcher":"toBe","expected":"SELECT\n  a\nFROM\n  b\n;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats multiple lonely semicolons",
+    "source": "options/newlineBeforeSemicolon.ts:55",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":";;;","options":{},"matcher":"toBe","expected":";\n\n;\n\n;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not introduce extra empty lines between semicolons when newlineBeforeSemicolon:true",
+    "source": "options/newlineBeforeSemicolon.ts:65",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":";;;","options":{"newlineBeforeSemicolon":true},"matcher":"toBe","expected":";\n\n;\n\n;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / by default adds newline before logical operator",
+    "source": "options/logicalOperatorNewline.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT a WHERE true AND false;","options":{},"matcher":"toBe","expected":"SELECT\n  a\nWHERE\n  true\n  AND false;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports newline after logical operator",
+    "source": "options/logicalOperatorNewline.ts:17",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT a WHERE true AND false;","options":{"logicalOperatorNewline":"after"},"matcher":"toBe","expected":"SELECT\n  a\nWHERE\n  true AND\n  false;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.positional=true / replaces ? positional placeholders with param values",
+    "source": "options/paramTypes.ts:7",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT ?, ?, ?;","options":{"paramTypes":{"positional":true},"params":["first","second","third"]},"matcher":"toBe","expected":"SELECT\n  first,\n  second,\n  third;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.named=[\":\"] / replaces :name named placeholders with param values",
+    "source": "options/paramTypes.ts:22",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT :a, :b, :c;","options":{"paramTypes":{"named":[":"]},"params":{"a":"first","b":"second","c":"third"}},"matcher":"toBe","expected":"SELECT\n  first,\n  second,\n  third;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.numbered=[\":\"] / replaces ?nr numbered placeholders with param values",
+    "source": "options/paramTypes.ts:37",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT ?1, ?2, ?3;","options":{"paramTypes":{"numbered":["?"]},"params":{"1":"first","2":"second","3":"third"}},"matcher":"toBe","expected":"SELECT\n  first,\n  second,\n  third;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.custom=[...] / replaces %blah% numbered placeholders with param values",
+    "source": "options/paramTypes.ts:61",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT %1%, %2%, %3%;","options":{"paramTypes":{"custom":[{"regex":"%[0-9]+%"}]},"params":{"%1%":"first","%2%":"second","%3%":"third"}},"matcher":"toBe","expected":"SELECT\n  first,\n  second,\n  third;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.custom=[...] / supports custom function for extracting parameter name",
+    "source": "options/paramTypes.ts:74",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT %1%, %2%, %3%;","options":{"paramTypes":{"custom":[{"regex":"%[0-9]+%","key":{"javascript":"v => v.slice(1, -1)"}}]},"params":{"1":"first","2":"second","3":"third"}},"matcher":"toBe","expected":"SELECT\n  first,\n  second,\n  third;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.custom=[...] / supports multiple custom param types",
+    "source": "options/paramTypes.ts:87",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT %1%, !{2};","options":{"paramTypes":{"custom":[{"regex":"%[0-9]+%"},{"regex":"!\\{[0-9]\\}"}]},"params":{"%1%":"first","!{2}":"second"}},"matcher":"toBe","expected":"SELECT\n  first,\n  second;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.custom=[...] / supports parameterizing schema.table.column syntax",
+    "source": "options/paramTypes.ts:102",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT !{schema}.!{table}.!{column} FROM !{schema}.!{table}","options":{"paramTypes":{"custom":[{"regex":"!\\{\\w+\\}"}]}},"matcher":"toBe","expected":"SELECT\n  !{schema}.!{table}.!{column}\nFROM\n  !{schema}.!{table}"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / when paramTypes.custom=[...] / does not enter infinite loop when empty regex given",
+    "source": "options/paramTypes.ts:114",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT foo FROM bar","options":{"paramTypes":{"custom":[{"regex":""}]}},"matcher":"toThrow","expected":"Empty regex given in custom paramTypes. That would result in matching infinite amount of parameters."}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports ROWS BETWEEN in window functions",
+    "source": "features/windowFunctions.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n        SELECT\n          RANK() OVER (\n            PARTITION BY explosion\n            ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n          ) AS amount\n        FROM\n          tbl\n      ","options":{},"matcher":"toBe","expected":"SELECT\n  RANK() OVER (\n    PARTITION BY\n      explosion\n    ORDER BY\n      day ROWS BETWEEN 6 PRECEDING\n      AND CURRENT ROW\n  ) AS amount\nFROM\n  tbl"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats SELECT with asterisks",
+    "source": "behavesLikeSqlFormatter.ts:42",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT tbl.*, count(*), col1 * col2 FROM tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  tbl.*,\n  count(*),\n  col1 * col2\nFROM\n  tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats complex SELECT",
+    "source": "behavesLikeSqlFormatter.ts:54",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT DISTINCT name, ROUND(age/7) field1, 18 + 20 AS field2, 'some string' FROM foo;","options":{},"matcher":"toBe","expected":"SELECT DISTINCT\n  name,\n  ROUND(age / 7) field1,\n  18 + 20 AS field2,\n  'some string'\nFROM\n  foo;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats SELECT with complex WHERE",
+    "source": "behavesLikeSqlFormatter.ts:69",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n      SELECT * FROM foo WHERE Column1 = 'testing'\n      AND ( (Column2 = Column3 OR Column4 >= ABS(5)) );\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\nWHERE\n  Column1 = 'testing'\n  AND (\n    (\n      Column2 = Column3\n      OR Column4 >= ABS(5)\n    )\n  );"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats SELECT with top level reserved words",
+    "source": "behavesLikeSqlFormatter.ts:90",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n      SELECT * FROM foo WHERE name = 'John' GROUP BY some_column\n      HAVING column > 10 ORDER BY other_column;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\nWHERE\n  name = 'John'\nGROUP BY\n  some_column\nHAVING\n  column > 10\nORDER BY\n  other_column;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / allows keywords as column names in tbl.col syntax",
+    "source": "behavesLikeSqlFormatter.ts:111",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT mytable.update, mytable.select FROM mytable WHERE mytable.from > 10;","options":{},"matcher":"toBe","expected":"SELECT\n  mytable.update,\n  mytable.select\nFROM\n  mytable\nWHERE\n  mytable.from > 10;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats ORDER BY",
+    "source": "behavesLikeSqlFormatter.ts:126",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n      SELECT * FROM foo ORDER BY col1 ASC, col2 DESC;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\nORDER BY\n  col1 ASC,\n  col2 DESC;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats SELECT query with SELECT query inside it",
+    "source": "behavesLikeSqlFormatter.ts:141",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT *, SUM(*) AS total FROM (SELECT * FROM Posts WHERE age > 10) WHERE a > b","options":{},"matcher":"toBe","expected":"SELECT\n  *,\n  SUM(*) AS total\nFROM\n  (\n    SELECT\n      *\n    FROM\n      Posts\n    WHERE\n      age > 10\n  )\nWHERE\n  a > b"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats open paren after comma",
+    "source": "behavesLikeSqlFormatter.ts:163",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"INSERT INTO TestIds (id) VALUES (4),(5), (6),(7),(9),(10),(11);","options":{},"matcher":"toBe","expected":"INSERT INTO\n  TestIds (id)\nVALUES\n  (4),\n  (5),\n  (6),\n  (7),\n  (9),\n  (10),\n  (11);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / keeps short parenthesized list with nested parenthesis on single line",
+    "source": "behavesLikeSqlFormatter.ts:179",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT (a + b * (c - SIN(1)));","options":{},"matcher":"toBe","expected":"SELECT\n  (a + b * (c - SIN(1)));"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / breaks long parenthesized lists to multiple lines",
+    "source": "behavesLikeSqlFormatter.ts:187",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      INSERT INTO some_table (id_product, id_shop, id_currency, id_country, id_registration) (\n      SELECT COALESCE(dq.id_discounter_shopping = 2, dq.value, dq.value / 100),\n      COALESCE (dq.id_discounter_shopping = 2, 'amount', 'percentage') FROM foo);\n    ","options":{},"matcher":"toBe","expected":"INSERT INTO\n  some_table (\n    id_product,\n    id_shop,\n    id_currency,\n    id_country,\n    id_registration\n  ) (\n    SELECT\n      COALESCE(\n        dq.id_discounter_shopping = 2,\n        dq.value,\n        dq.value / 100\n      ),\n      COALESCE(\n        dq.id_discounter_shopping = 2,\n        'amount',\n        'percentage'\n      )\n    FROM\n      foo\n  );"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats top-level and newline multi-word reserved words with inconsistent spacing",
+    "source": "behavesLikeSqlFormatter.ts:219",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM foo LEFT \t   \n JOIN mycol ORDER \n BY blah","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\n  LEFT JOIN mycol\nORDER BY\n  blah"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats long double parenthized queries to multiple lines",
+    "source": "behavesLikeSqlFormatter.ts:232",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"((foo = '0123456789-0123456789-0123456789-0123456789'))","options":{},"matcher":"toBe","expected":"(\n  (\n    foo = '0123456789-0123456789-0123456789-0123456789'\n  )\n)"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats short double parenthized queries to one line",
+    "source": "behavesLikeSqlFormatter.ts:243",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"((foo = 'bar'))","options":{},"matcher":"toBe","expected":"((foo = 'bar'))"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports unicode letters in identifiers",
+    "source": "behavesLikeSqlFormatter.ts:248",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT 结合使用, тест FROM töörõõm;","options":{},"matcher":"toBe","expected":"SELECT\n  结合使用,\n  тест\nFROM\n  töörõõm;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports unicode numbers in identifiers",
+    "source": "behavesLikeSqlFormatter.ts:260",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT my၁၂၃ FROM tbl༡༢༣;","options":{},"matcher":"toBe","expected":"SELECT\n  my၁၂၃\nFROM\n  tbl༡༢༣;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports unicode diacritical marks in identifiers",
+    "source": "behavesLikeSqlFormatter.ts:270",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT õ FROM tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  õ\nFROM\n  tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports reserved word as alias after AS",
+    "source": "behavesLikeSqlFormatter.ts:282",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT id AS set FROM tbl AS set;","options":{},"matcher":"toBe","expected":"SELECT\n  id AS set\nFROM\n  tbl AS set;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports decimal numbers",
+    "source": "features/numbers.ts:9",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT 42, -35.04, 105., 2.53E+3, 1.085E-5;","options":{},"matcher":"toBe","expected":"SELECT\n  42,\n  -35.04,\n  105.,\n  2.53E+3,\n  1.085E-5;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports hex and binary numbers",
+    "source": "features/numbers.ts:21",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT 0xAE, 0x10F, 0b1010001;","options":{},"matcher":"toBe","expected":"SELECT\n  0xAE,\n  0x10F,\n  0b1010001;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / correctly handles floats as single tokens",
+    "source": "features/numbers.ts:31",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT 1e-9 AS a, 1.5e+10 AS b, 3.5E12 AS c, 3.5e12 AS d;","options":{},"matcher":"toBe","expected":"SELECT\n  1e-9 AS a,\n  1.5e+10 AS b,\n  3.5E12 AS c,\n  3.5e12 AS d;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / correctly handles floats with trailing point",
+    "source": "features/numbers.ts:42",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT 1000. AS a;","options":{},"matcher":"toBe","expected":"SELECT\n  1000. AS a;"},
+      {"sql":"SELECT a, b / 1000. AS a_s, 100. * b / SUM(a_s);","options":{},"matcher":"toBe","expected":"SELECT\n  a,\n  b / 1000. AS a_s,\n  100. * b / SUM(a_s);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports decimal values without leading digits",
+    "source": "features/numbers.ts:58",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT .456 AS foo;","options":{},"matcher":"toBe","expected":"SELECT\n  .456 AS foo;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats SELECT query with different comments",
+    "source": "features/comments.ts:12",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT\n/*\n * This is a block comment\n */\n* FROM\n-- This is another comment\nMyTable -- One final comment\nWHERE 1 = 2;","options":{},"matcher":"toBe","expected":"SELECT\n  /*\n   * This is a block comment\n   */\n  *\nFROM\n  -- This is another comment\n  MyTable -- One final comment\nWHERE\n  1 = 2;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / maintains block comment indentation",
+    "source": "features/comments.ts:37",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT\n  /*\n   * This is a block comment\n   */\n  *\nFROM\n  MyTable\nWHERE\n  1 = 2;","options":{},"matcher":"toBe","expected":"SELECT\n  /*\n   * This is a block comment\n   */\n  *\nFROM\n  MyTable\nWHERE\n  1 = 2;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / keeps block comment on separate line when it is separate in original SQL",
+    "source": "features/comments.ts:52",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT\n  /* separate-line block comment */\n  foo,\n  bar /* inline block comment */\nFROM\n  tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  /* separate-line block comment */\n  foo,\n  bar /* inline block comment */\nFROM\n  tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / moves a leading block comment of SELECT clause onto its own line",
+    "source": "features/comments.ts:64",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT /* comment */ foo FROM tbl","options":{},"matcher":"toBe","expected":"SELECT\n  /* comment */\n  foo\nFROM\n  tbl"},
+      {"sql":{"sql":"SELECT /* comment */ foo FROM tbl","options":{}},"options":{},"matcher":"toBe","expected":{"sql":"SELECT /* comment */ foo FROM tbl","options":{}}}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / keeps block comments in various SELECT statement positions idempotent",
+    "source": "features/comments.ts:77",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT foo /* c */, /* c */ bar FROM /* c */ tbl1 JOIN /* c */ tbl2","options":{},"matcher":"toBe","expected":"SELECT\n  foo /* c */,\n  /* c */\n  bar\nFROM\n  /* c */\n  tbl1\n  JOIN /* c */ tbl2"},
+      {"sql":"SELECT\n  foo /* c */,\n  /* c */\n  bar\nFROM\n  /* c */\n  tbl1\n  JOIN /* c */ tbl2","options":{},"matcher":"toBe","expected":"SELECT\n  foo /* c */,\n  /* c */\n  bar\nFROM\n  /* c */\n  tbl1\n  JOIN /* c */ tbl2"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / keeps block comments in various CREATE TABLE statement positions idempotent",
+    "source": "features/comments.ts:93",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE TABLE /* c */ tbl (/* c */ id INT, /* c */ first_name TEXT, last_name TEXT)","options":{},"matcher":"toBe","expected":"CREATE TABLE /* c */ tbl (\n  /* c */\n  id INT,\n  /* c */\n  first_name TEXT,\n  last_name TEXT\n)"},
+      {"sql":"CREATE TABLE /* c */ tbl (\n  /* c */\n  id INT,\n  /* c */\n  first_name TEXT,\n  last_name TEXT\n)","options":{},"matcher":"toBe","expected":"CREATE TABLE /* c */ tbl (\n  /* c */\n  id INT,\n  /* c */\n  first_name TEXT,\n  last_name TEXT\n)"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats tricky line comments",
+    "source": "features/comments.ts:109",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT a--comment, here\nFROM b--comment","options":{},"matcher":"toBe","expected":"SELECT\n  a --comment, here\nFROM\n  b --comment"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats line comments followed by semicolon",
+    "source": "features/comments.ts:118",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT a FROM b --comment\n      ;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  a\nFROM\n  b --comment\n;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats line comments followed by comma",
+    "source": "features/comments.ts:133",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT a --comment\n, b","options":{},"matcher":"toBe","expected":"SELECT\n  a --comment\n,\n  b"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats line comments followed by close-paren",
+    "source": "features/comments.ts:147",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT ( a --comment\n )","options":{},"matcher":"toBe","expected":"SELECT\n  (\n    a --comment\n  )"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats line comments followed by open-paren",
+    "source": "features/comments.ts:156",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT a --comment\n()","options":{},"matcher":"toBe","expected":"SELECT\n  a --comment\n  ()"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats first line comment in a file",
+    "source": "features/comments.ts:165",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"-- comment1\n-- comment2\n","options":{},"matcher":"toBe","expected":"-- comment1\n-- comment2"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats first block comment in a file",
+    "source": "features/comments.ts:171",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"/*comment1*/\n/*comment2*/\n","options":{},"matcher":"toBe","expected":"/*comment1*/\n/*comment2*/"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / preserves single-line comments at the end of lines",
+    "source": "features/comments.ts:178",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n        SELECT\n          a, --comment1\n          b --comment2\n        FROM --comment3\n          my_table;\n      ","options":{},"matcher":"toBe","expected":"SELECT\n  a, --comment1\n  b --comment2\nFROM --comment3\n  my_table;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / preserves single-line comments on separate lines",
+    "source": "features/comments.ts:196",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n        SELECT\n          --comment1\n          a,\n          --comment2\n          b\n        FROM\n          --comment3\n          my_table;\n      ","options":{},"matcher":"toBe","expected":"SELECT\n  --comment1\n  a,\n  --comment2\n  b\nFROM\n  --comment3\n  my_table;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / recognizes line-comments with Windows line-endings (converts them to UNIX)",
+    "source": "features/comments.ts:220",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM\r\n-- line comment 1\r\nMyTable -- line comment 2\r\n","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  -- line comment 1\n  MyTable -- line comment 2"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not detect unclosed comment as a comment",
+    "source": "features/comments.ts:225",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT count(*)\n      /*SomeComment\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  count(*) / * SomeComment"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats comments between function name and parenthesis",
+    "source": "features/comments.ts:236",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT count /* comment */ (*);\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  count/* comment */ (*);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats comments between qualified.names (before dot)",
+    "source": "features/comments.ts:246",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT foo/* com1 */.bar, count()/* com2 */.bar, foo.bar/* com3 */.baz, (1, 2) /* com4 */.foo;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  foo /* com1 */.bar,\n  count() /* com2 */.bar,\n  foo.bar /* com3 */.baz,\n  (1, 2) /* com4 */.foo;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / indents multiline block comment that is not a doc-comment",
+    "source": "features/comments.ts:260",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT 1\n/*\ncomment line\n*/","options":{},"matcher":"toBe","expected":"SELECT\n  1\n  /*\n  comment line\n  */"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats comments between qualified.names (after dot)",
+    "source": "features/comments.ts:276",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n      SELECT foo. /* com1 */ bar, foo. /* com2 */ *;\n    ","options":{},"matcher":"toBe","expected":"SELECT\n  foo./* com1 */ bar,\n  foo./* com2 */ *;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / handles block comments with /** and **/ patterns",
+    "source": "features/comments.ts:288",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"/** This is a block comment **/","options":{},"matcher":"toBe","expected":"/** This is a block comment **/"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CREATE VIEW",
+    "source": "features/createView.ts:15",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE VIEW my_view AS SELECT id, fname, lname FROM tbl;","options":{},"matcher":"toBe","expected":"CREATE VIEW my_view AS\nSELECT\n  id,\n  fname,\n  lname\nFROM\n  tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats CREATE VIEW with columns",
+    "source": "features/createView.ts:27",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE VIEW my_view (id, fname, lname) AS SELECT * FROM tbl;","options":{},"matcher":"toBe","expected":"CREATE VIEW my_view (id, fname, lname) AS\nSELECT\n  *\nFROM\n  tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats short CREATE VIEW IF NOT EXISTS",
+    "source": "features/createView.ts:58",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE VIEW IF NOT EXISTS my_view AS SELECT 42;","options":{},"matcher":"toBe","expected":"CREATE VIEW IF NOT EXISTS my_view AS\nSELECT\n  42;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats short CREATE TABLE",
+    "source": "features/createTable.ts:13",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE TABLE tbl (a INT PRIMARY KEY, b TEXT);","options":{},"matcher":"toBe","expected":"CREATE TABLE tbl (a INT PRIMARY KEY, b TEXT);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats long CREATE TABLE",
+    "source": "features/createTable.ts:21",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE TABLE tbl (a INT PRIMARY KEY, b TEXT, c INT NOT NULL, doggie INT NOT NULL);","options":{},"matcher":"toBe","expected":"CREATE TABLE tbl (\n  a INT PRIMARY KEY,\n  b TEXT,\n  c INT NOT NULL,\n  doggie INT NOT NULL\n);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats short CREATE TABLE IF NOT EXISTS",
+    "source": "features/createTable.ts:43",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE TABLE IF NOT EXISTS tbl (a INT PRIMARY KEY, b TEXT);","options":{},"matcher":"toBe","expected":"CREATE TABLE IF NOT EXISTS tbl (a INT PRIMARY KEY, b TEXT);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / correctly indents CREATE TABLE in tabular style",
+    "source": "features/createTable.ts:71",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"CREATE TABLE foo (\n          id INT PRIMARY KEY NOT NULL,\n          fname VARCHAR NOT NULL\n        );","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"CREATE    TABLE foo (\n          id INT PRIMARY KEY NOT NULL,\n          fname VARCHAR NOT NULL\n          );"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats DROP TABLE statement",
+    "source": "features/dropTable.ts:10",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"DROP TABLE admin_role;","options":{},"matcher":"toBe","expected":"DROP TABLE admin_role;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats DROP TABLE IF EXISTS statement",
+    "source": "features/dropTable.ts:18",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"DROP TABLE IF EXISTS admin_role;","options":{},"matcher":"toBe","expected":"DROP TABLE IF EXISTS admin_role;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / treats ON UPDATE & ON DELETE SET NULL as distinct keywords from ON",
+    "source": "features/constraints.ts:7",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n        CREATE TABLE foo (\n          update_time datetime ON UPDATE SET NULL,\n          delete_time datetime ON DELETE SET NULL,\n        );\n      ","options":{},"matcher":"toBe","expected":"CREATE TABLE foo (\n  update_time datetime ON UPDATE SET NULL,\n  delete_time datetime ON DELETE SET NULL,\n);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / treats ON UPDATE & ON DELETE SET DEFAULT as distinct keywords from ON",
+    "source": "features/constraints.ts:7",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n        CREATE TABLE foo (\n          update_time datetime ON UPDATE SET DEFAULT,\n          delete_time datetime ON DELETE SET DEFAULT,\n        );\n      ","options":{},"matcher":"toBe","expected":"CREATE TABLE foo (\n  update_time datetime ON UPDATE SET DEFAULT,\n  delete_time datetime ON DELETE SET DEFAULT,\n);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / treats ON UPDATE & ON DELETE CASCADE as distinct keywords from ON",
+    "source": "features/constraints.ts:7",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n        CREATE TABLE foo (\n          update_time datetime ON UPDATE CASCADE,\n          delete_time datetime ON DELETE CASCADE,\n        );\n      ","options":{},"matcher":"toBe","expected":"CREATE TABLE foo (\n  update_time datetime ON UPDATE CASCADE,\n  delete_time datetime ON DELETE CASCADE,\n);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / treats ON UPDATE & ON DELETE RESTRICT as distinct keywords from ON",
+    "source": "features/constraints.ts:7",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n        CREATE TABLE foo (\n          update_time datetime ON UPDATE RESTRICT,\n          delete_time datetime ON DELETE RESTRICT,\n        );\n      ","options":{},"matcher":"toBe","expected":"CREATE TABLE foo (\n  update_time datetime ON UPDATE RESTRICT,\n  delete_time datetime ON DELETE RESTRICT,\n);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / treats ON UPDATE & ON DELETE NO ACTION as distinct keywords from ON",
+    "source": "features/constraints.ts:7",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\n        CREATE TABLE foo (\n          update_time datetime ON UPDATE NO ACTION,\n          delete_time datetime ON DELETE NO ACTION,\n        );\n      ","options":{},"matcher":"toBe","expected":"CREATE TABLE foo (\n  update_time datetime ON UPDATE NO ACTION,\n  delete_time datetime ON DELETE NO ACTION,\n);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats ALTER TABLE ... ADD COLUMN query",
+    "source": "features/alterTable.ts:15",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"ALTER TABLE supplier ADD COLUMN unit_price DECIMAL NOT NULL;","options":{},"matcher":"toBe","expected":"ALTER TABLE supplier\nADD COLUMN unit_price DECIMAL NOT NULL;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats ALTER TABLE ... DROP COLUMN query",
+    "source": "features/alterTable.ts:25",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"ALTER TABLE supplier DROP COLUMN unit_price;","options":{},"matcher":"toBe","expected":"ALTER TABLE supplier\nDROP COLUMN unit_price;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats ALTER TABLE ... RENAME TO statement",
+    "source": "features/alterTable.ts:45",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"ALTER TABLE supplier RENAME TO the_one_who_supplies;","options":{},"matcher":"toBe","expected":"ALTER TABLE supplier\nRENAME TO the_one_who_supplies;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats ALTER TABLE ... RENAME COLUMN statement",
+    "source": "features/alterTable.ts:55",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"ALTER TABLE supplier RENAME COLUMN supplier_id TO id;","options":{},"matcher":"toBe","expected":"ALTER TABLE supplier\nRENAME COLUMN supplier_id TO id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats DELETE FROM statement",
+    "source": "features/deleteFrom.ts:13",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"DELETE FROM Customers WHERE CustomerName='Alfred' AND Phone=5002132;","options":{},"matcher":"toBe","expected":"DELETE FROM Customers\nWHERE\n  CustomerName = 'Alfred'\n  AND Phone = 5002132;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats simple INSERT INTO",
+    "source": "features/insertInto.ts:13",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"INSERT INTO Customers (ID, MoneyBalance, Address, City) VALUES (12,-123.4, 'Skagen 2111','Stv');","options":{},"matcher":"toBe","expected":"INSERT INTO\n  Customers (ID, MoneyBalance, Address, City)\nVALUES\n  (12, -123.4, 'Skagen 2111', 'Stv');"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / places RETURNING to new line",
+    "source": "features/returning.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"INSERT INTO users (firstname, lastname) VALUES ('Joe', 'Cool') RETURNING id, firstname;","options":{},"matcher":"toBe","expected":"INSERT INTO\n  users (firstname, lastname)\nVALUES\n  ('Joe', 'Cool')\nRETURNING\n  id,\n  firstname;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports INSERT .. ON CONFLICT syntax",
+    "source": "features/onConflict.ts:7",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"INSERT INTO tbl VALUES (1,'Blah') ON CONFLICT DO NOTHING;","options":{},"matcher":"toBe","expected":"INSERT INTO\n  tbl\nVALUES\n  (1, 'Blah')\nON CONFLICT DO NOTHING;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats simple UPDATE statement",
+    "source": "features/update.ts:10",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"UPDATE Customers SET ContactName='Alfred Schmidt', City='Hamburg' WHERE CustomerName='Alfreds Futterkiste';","options":{},"matcher":"toBe","expected":"UPDATE Customers\nSET\n  ContactName = 'Alfred Schmidt',\n  City = 'Hamburg'\nWHERE\n  CustomerName = 'Alfreds Futterkiste';"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats UPDATE statement with AS part",
+    "source": "features/update.ts:24",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"UPDATE customers SET total_orders = order_summary.total  FROM ( SELECT * FROM bank) AS order_summary","options":{},"matcher":"toBe","expected":"UPDATE customers\nSET\n  total_orders = order_summary.total\nFROM\n  (\n    SELECT\n      *\n    FROM\n      bank\n  ) AS order_summary"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / keeps SET as a clause after a reserved word alias",
+    "source": "features/update.ts:43",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"UPDATE tbl AS set SET x = 1;","options":{},"matcher":"toBe","expected":"UPDATE tbl AS set\nSET\n  x = 1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports single-quoted strings",
+    "source": "features/strings.ts:62",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"'foo JOIN bar'","options":{},"matcher":"toBe","expected":"'foo JOIN bar'"},
+      {"sql":"SELECT 'where' FROM 'update'","options":{},"matcher":"toBe","expected":"SELECT\n  'where'\nFROM\n  'update'"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports escaping single-quote by doubling it",
+    "source": "features/strings.ts:74",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"'foo''bar'","options":{},"matcher":"toBe","expected":"'foo''bar'"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not support escaping single-quote with a backslash",
+    "source": "features/strings.ts:79",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"'foo \\' JOIN bar'","options":{},"matcher":"toThrowError","expected":"Parse error: Unexpected \"'\""}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports hex byte sequences",
+    "source": "features/strings.ts:151",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"x'0E'","options":{},"matcher":"toBe","expected":"x'0E'"},
+      {"sql":"X'1F0A89C3'","options":{},"matcher":"toBe","expected":"X'1F0A89C3'"},
+      {"sql":"SELECT x'2B' FROM foo","options":{},"matcher":"toBe","expected":"SELECT\n  x'2B'\nFROM\n  foo"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / detects consecutive X'' strings as separate ones",
+    "source": "features/strings.ts:162",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"X'AE01'X'01F6'","options":{},"matcher":"toBe","expected":"X'AE01' X'01F6'"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports double-quoted identifiers",
+    "source": "features/identifiers.ts:14",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\"foo JOIN bar\"","options":{},"matcher":"toBe","expected":"\"foo JOIN bar\""},
+      {"sql":"SELECT \"where\" FROM \"update\"","options":{},"matcher":"toBe","expected":"SELECT\n  \"where\"\nFROM\n  \"update\""}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / no space around dot between two double-quoted identifiers",
+    "source": "features/identifiers.ts:24",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT \"my table\".\"col name\";","options":{},"matcher":"toBe","expected":"SELECT\n  \"my table\".\"col name\";"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports escaping double-quote by doubling it",
+    "source": "features/identifiers.ts:34",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\"foo\"\"bar\"","options":{},"matcher":"toBe","expected":"\"foo\"\"bar\""}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not support escaping double-quote with a backslash",
+    "source": "features/identifiers.ts:39",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"\"foo \\\" JOIN bar\"","options":{},"matcher":"toThrowError","expected":"Parse error: Unexpected \""}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports backtick-quoted identifiers",
+    "source": "features/identifiers.ts:58",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"`foo JOIN bar`","options":{},"matcher":"toBe","expected":"`foo JOIN bar`"},
+      {"sql":"SELECT `where` FROM `update`","options":{},"matcher":"toBe","expected":"SELECT\n  `where`\nFROM\n  `update`"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports escaping backtick by doubling it",
+    "source": "features/identifiers.ts:68",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"`foo `` JOIN bar`","options":{},"matcher":"toBe","expected":"`foo `` JOIN bar`"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / no space around dot between two backtick-quoted identifiers",
+    "source": "features/identifiers.ts:72",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT `my table`.`col name`;","options":{},"matcher":"toBe","expected":"SELECT\n  `my table`.`col name`;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports [bracket-quoted identifiers]",
+    "source": "features/identifiers.ts:114",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"[foo JOIN bar]","options":{},"matcher":"toBe","expected":"[foo JOIN bar]"},
+      {"sql":"SELECT [where] FROM [update]","options":{},"matcher":"toBe","expected":"SELECT\n  [where]\nFROM\n  [update]"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports escaping close-bracket by doubling it",
+    "source": "features/identifiers.ts:124",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"[foo ]] JOIN bar]","options":{},"matcher":"toBe","expected":"[foo ]] JOIN bar]"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / no space around dot between two [bracket-quoted identifiers]",
+    "source": "features/identifiers.ts:128",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT [my table].[col name];","options":{},"matcher":"toBe","expected":"SELECT\n  [my table].[col name];"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats BETWEEN _ AND _ on single line",
+    "source": "features/between.ts:5",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo BETWEEN bar AND baz","options":{},"matcher":"toBe","expected":"foo BETWEEN bar AND baz"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports qualified.names as BETWEEN expression values",
+    "source": "features/between.ts:9",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"foo BETWEEN t.bar AND t.baz","options":{},"matcher":"toBe","expected":"foo BETWEEN t.bar AND t.baz"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats BETWEEN with comments inside",
+    "source": "features/between.ts:13",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"WHERE foo BETWEEN /*C1*/ t.bar /*C2*/ AND /*C3*/ t.baz","options":{},"matcher":"toBe","expected":"WHERE\n  foo BETWEEN /*C1*/ t.bar /*C2*/ AND /*C3*/ t.baz"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports complex expressions inside BETWEEN",
+    "source": "features/between.ts:20",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"foo BETWEEN 1+2 AND 3+4","options":{},"matcher":"toBe","expected":"foo BETWEEN 1 + 2 AND 3 + 4"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports CASE inside BETWEEN",
+    "source": "features/between.ts:25",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"foo BETWEEN CASE x WHEN 1 THEN 2 END AND 3","options":{},"matcher":"toBe","expected":"foo BETWEEN CASE x\n  WHEN 1 THEN 2\nEND AND 3"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not add extra space after the BETWEEN expression",
+    "source": "features/between.ts:33",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT CASE WHEN foo BETWEEN 1 AND 2 THEN 3 END","options":{},"matcher":"toBe","expected":"SELECT\n  CASE\n    WHEN foo BETWEEN 1 AND 2 THEN 3\n  END"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports AND after BETWEEN",
+    "source": "features/between.ts:43",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT foo BETWEEN 1 AND 2 AND x > 10","options":{},"matcher":"toBe","expected":"SELECT\n  foo BETWEEN 1 AND 2\n  AND x > 10"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats simple SET SCHEMA statements",
+    "source": "features/schema.ts:6",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SET SCHEMA schema1;","options":{},"matcher":"toBe","expected":"SET SCHEMA schema1;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          JOIN orders ON customers.customer_id = orders.customer_id\n          JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  JOIN orders ON customers.customer_id = orders.customer_id\n  JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports INNER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          INNER JOIN orders ON customers.customer_id = orders.customer_id\n          INNER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  INNER JOIN orders ON customers.customer_id = orders.customer_id\n  INNER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports CROSS JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          CROSS JOIN orders ON customers.customer_id = orders.customer_id\n          CROSS JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  CROSS JOIN orders ON customers.customer_id = orders.customer_id\n  CROSS JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports LEFT JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          LEFT JOIN orders ON customers.customer_id = orders.customer_id\n          LEFT JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  LEFT JOIN orders ON customers.customer_id = orders.customer_id\n  LEFT JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports LEFT OUTER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          LEFT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n          LEFT OUTER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  LEFT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n  LEFT OUTER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports RIGHT JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          RIGHT JOIN orders ON customers.customer_id = orders.customer_id\n          RIGHT JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  RIGHT JOIN orders ON customers.customer_id = orders.customer_id\n  RIGHT JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports RIGHT OUTER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          RIGHT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n          RIGHT OUTER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  RIGHT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n  RIGHT OUTER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports FULL JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          FULL JOIN orders ON customers.customer_id = orders.customer_id\n          FULL JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  FULL JOIN orders ON customers.customer_id = orders.customer_id\n  FULL JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports FULL OUTER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          FULL OUTER JOIN orders ON customers.customer_id = orders.customer_id\n          FULL OUTER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  FULL OUTER JOIN orders ON customers.customer_id = orders.customer_id\n  FULL OUTER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL INNER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL INNER JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL INNER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL INNER JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL INNER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL LEFT JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL LEFT JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL LEFT JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL LEFT JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL LEFT JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL LEFT OUTER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL LEFT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL LEFT OUTER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL LEFT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL LEFT OUTER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL RIGHT JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL RIGHT JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL RIGHT JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL RIGHT JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL RIGHT JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL RIGHT OUTER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL RIGHT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL RIGHT OUTER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL RIGHT OUTER JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL RIGHT OUTER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL FULL JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL FULL JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL FULL JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL FULL JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL FULL JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports NATURAL FULL OUTER JOIN",
+    "source": "features/join.ts:41",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"\n          SELECT * FROM customers\n          NATURAL FULL OUTER JOIN orders ON customers.customer_id = orders.customer_id\n          NATURAL FULL OUTER JOIN items ON items.id = orders.id;\n        ","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  NATURAL FULL OUTER JOIN orders ON customers.customer_id = orders.customer_id\n  NATURAL FULL OUTER JOIN items ON items.id = orders.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / properly uppercases JOIN ... ON",
+    "source": "features/join.ts:58",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select * from customers join foo on foo.id = customers.id;","options":{"keywordCase":"upper"},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  JOIN foo ON foo.id = customers.id;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / properly uppercases JOIN ... USING",
+    "source": "features/join.ts:72",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"select * from customers join foo using (id);","options":{"keywordCase":"upper"},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  customers\n  JOIN foo USING (id);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats UNION",
+    "source": "features/setOperations.ts:22",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM foo UNION SELECT * FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\nUNION\nSELECT\n  *\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats UNION inside subquery",
+    "source": "features/setOperations.ts:36",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM (SELECT * FROM foo UNION SELECT * FROM bar) AS tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  (\n    SELECT\n      *\n    FROM\n      foo\n    UNION\n    SELECT\n      *\n    FROM\n      bar\n  ) AS tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats UNION ALL",
+    "source": "features/setOperations.ts:22",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM foo UNION ALL SELECT * FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\nUNION ALL\nSELECT\n  *\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats UNION ALL inside subquery",
+    "source": "features/setOperations.ts:36",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM (SELECT * FROM foo UNION ALL SELECT * FROM bar) AS tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  (\n    SELECT\n      *\n    FROM\n      foo\n    UNION ALL\n    SELECT\n      *\n    FROM\n      bar\n  ) AS tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats EXCEPT",
+    "source": "features/setOperations.ts:22",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM foo EXCEPT SELECT * FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\nEXCEPT\nSELECT\n  *\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats EXCEPT inside subquery",
+    "source": "features/setOperations.ts:36",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM (SELECT * FROM foo EXCEPT SELECT * FROM bar) AS tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  (\n    SELECT\n      *\n    FROM\n      foo\n    EXCEPT\n    SELECT\n      *\n    FROM\n      bar\n  ) AS tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats INTERSECT",
+    "source": "features/setOperations.ts:22",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM foo INTERSECT SELECT * FROM bar;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  foo\nINTERSECT\nSELECT\n  *\nFROM\n  bar;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats INTERSECT inside subquery",
+    "source": "features/setOperations.ts:36",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM (SELECT * FROM foo INTERSECT SELECT * FROM bar) AS tbl;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  (\n    SELECT\n      *\n    FROM\n      foo\n    INTERSECT\n    SELECT\n      *\n    FROM\n      bar\n  ) AS tbl;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports + operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo+ bar +zap","options":{},"matcher":"toBe","expected":"foo + bar + zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports - operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo- bar -zap","options":{},"matcher":"toBe","expected":"foo - bar - zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports * operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo* bar *zap","options":{},"matcher":"toBe","expected":"foo * bar * zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports / operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo/ bar /zap","options":{},"matcher":"toBe","expected":"foo / bar / zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports > operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo> bar >zap","options":{},"matcher":"toBe","expected":"foo > bar > zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports < operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo< bar <zap","options":{},"matcher":"toBe","expected":"foo < bar < zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports = operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo= bar =zap","options":{},"matcher":"toBe","expected":"foo = bar = zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports <> operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo<> bar <>zap","options":{},"matcher":"toBe","expected":"foo <> bar <> zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports <= operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo<= bar <=zap","options":{},"matcher":"toBe","expected":"foo <= bar <= zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports >= operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo>= bar >=zap","options":{},"matcher":"toBe","expected":"foo >= bar >= zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports != operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo!= bar !=zap","options":{},"matcher":"toBe","expected":"foo != bar != zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports % operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo% bar %zap","options":{},"matcher":"toBe","expected":"foo % bar % zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports ~ operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo~ bar ~zap","options":{},"matcher":"toBe","expected":"foo ~ bar ~ zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports & operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo& bar &zap","options":{},"matcher":"toBe","expected":"foo & bar & zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports | operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo| bar |zap","options":{},"matcher":"toBe","expected":"foo | bar | zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports << operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo<< bar <<zap","options":{},"matcher":"toBe","expected":"foo << bar << zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports >> operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo>> bar >>zap","options":{},"matcher":"toBe","expected":"foo >> bar >> zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports == operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo== bar ==zap","options":{},"matcher":"toBe","expected":"foo == bar == zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports -> operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo-> bar ->zap","options":{},"matcher":"toBe","expected":"foo -> bar -> zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports ->> operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo->> bar ->>zap","options":{},"matcher":"toBe","expected":"foo ->> bar ->> zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports || operator",
+    "source": "features/operators.ts:18",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo|| bar ||zap","options":{},"matcher":"toBe","expected":"foo || bar || zap"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports + operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo + bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo+bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports - operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo - bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo-bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports * operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo * bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo*bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports / operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo / bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo/bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports > operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo > bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo>bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports < operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo < bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo<bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports = operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo = bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo=bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports <> operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo <> bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo<>bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports <= operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo <= bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo<=bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports >= operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo >= bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo>=bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports != operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo != bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo!=bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports % operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo % bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo%bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports ~ operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo ~ bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo~bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports & operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo & bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo&bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports | operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo | bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo|bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports << operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo << bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo<<bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports >> operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo >> bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo>>bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports == operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo == bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo==bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports -> operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo -> bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo->bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports ->> operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo ->> bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo->>bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports || operator in dense mode",
+    "source": "features/operators.ts:27",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"foo || bar","options":{"denseOperators":true},"matcher":"toBe","expected":"foo||bar"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / does not glue a \"-\" in front of another \"-\" in dense mode",
+    "source": "features/operators.ts:33",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT a - -b","options":{"denseOperators":true},"matcher":"toBe","expected":"SELECT\n  a- -b"},
+      {"sql":"SELECT 1 - -1","options":{"denseOperators":true},"matcher":"toBe","expected":"SELECT\n  1- -1"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports AND operator",
+    "source": "features/operators.ts:48",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT true AND false AS foo;","options":{},"matcher":"toBe","expected":"SELECT\n  true\n  AND false AS foo;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports OR operator",
+    "source": "features/operators.ts:48",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT true OR false AS foo;","options":{},"matcher":"toBe","expected":"SELECT\n  true\n  OR false AS foo;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports set operators",
+    "source": "features/operators.ts:58",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"foo ALL bar","options":{},"matcher":"toBe","expected":"foo ALL bar"},
+      {"sql":"EXISTS bar","options":{},"matcher":"toBe","expected":"EXISTS bar"},
+      {"sql":"foo IN (1, 2, 3)","options":{},"matcher":"toBe","expected":"foo IN (1, 2, 3)"},
+      {"sql":"foo NOT IN (1, 2, 3)","options":{},"matcher":"toBe","expected":"foo NOT IN (1, 2, 3)"},
+      {"sql":"foo LIKE 'hello%'","options":{},"matcher":"toBe","expected":"foo LIKE 'hello%'"},
+      {"sql":"foo IS NULL","options":{},"matcher":"toBe","expected":"foo IS NULL"},
+      {"sql":"UNIQUE foo","options":{},"matcher":"toBe","expected":"UNIQUE foo"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports params / leaves ? positional placeholders as is when no params config provided",
+    "source": "options/param.ts:15",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT ?, ?, ?;","options":{},"matcher":"toBe","expected":"SELECT\n  ?,\n  ?,\n  ?;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports params / replaces ? positional placeholders with param values",
+    "source": "options/param.ts:25",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT ?, ?, ?;","options":{"params":["first","second","third"]},"matcher":"toBe","expected":"SELECT\n  first,\n  second,\n  third;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports params / replaces ? positional placeholders inside BETWEEN expression",
+    "source": "options/param.ts:38",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT name WHERE age BETWEEN ? AND ?;","options":{"params":["5","10"]},"matcher":"toBe","expected":"SELECT\n  name\nWHERE\n  age BETWEEN 5 AND 10;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports params / recognizes ? numbered placeholders",
+    "source": "options/param.ts:52",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT ?1, ?25, ?2;","options":{},"matcher":"toBe","expected":"SELECT\n  ?1,\n  ?25,\n  ?2;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports params / replaces ? numbered placeholders with param values",
+    "source": "options/param.ts:62",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT ?1, ?2, ?0;","options":{"params":{"0":"first","1":"second","2":"third"}},"matcher":"toBe","expected":"SELECT\n  second,\n  third,\n  first;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports params / recognizes :name placeholders",
+    "source": "options/param.ts:132",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT :foo, :bar, :baz;","options":{},"matcher":"toBe","expected":"SELECT\n  :foo,\n  :bar,\n  :baz;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports params / replaces :name placeholders with param values",
+    "source": "options/param.ts:141",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"WHERE name = :name AND age > :current_age;","options":{"params":{"name":"'John'","current_age":"10"}},"matcher":"toBe","expected":"WHERE\n  name = 'John'\n  AND age > 10;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / recognizes @name placeholders",
+    "source": "options/param.ts:179",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT @foo, @bar, @baz;","options":{},"matcher":"toBe","expected":"SELECT\n  @foo,\n  @bar,\n  @baz;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / replaces @name placeholders with param values",
+    "source": "options/param.ts:188",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"WHERE name = @name AND age > @current_age;","options":{"params":{"name":"'John'","current_age":"10"}},"matcher":"toBe","expected":"WHERE\n  name = 'John'\n  AND age > 10;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports SQLite $-style (Tcl) named placeholders / recognizes $name placeholders",
+    "source": "sqlite.test.ts:75",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT $foo, $bar, $baz;","options":{},"matcher":"toBe","expected":"SELECT\n  $foo,\n  $bar,\n  $baz;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports SQLite $-style (Tcl) named placeholders / recognizes $name(...) placeholders without inserting a space",
+    "source": "sqlite.test.ts:84",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"select $p(x=y);","options":{},"matcher":"toBe","expected":"select\n  $p(x=y);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports SQLite $-style (Tcl) named placeholders / recognizes $name with :: suffix and (...) trailer",
+    "source": "sqlite.test.ts:91",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT $foo::bar(extra);","options":{},"matcher":"toBe","expected":"SELECT\n  $foo::bar(extra);"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports SQLite $-style (Tcl) named placeholders / replaces $name placeholders with param values",
+    "source": "sqlite.test.ts:98",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"WHERE name = $name AND age > $current_age;","options":{"params":{"name":"'John'","current_age":"10"}},"matcher":"toBe","expected":"WHERE\n  name = 'John'\n  AND age > 10;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats WINDOW clause at top level",
+    "source": "features/window.ts:6",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT *, ROW_NUMBER() OVER wnd AS next_value FROM tbl WINDOW wnd AS (PARTITION BY id ORDER BY time);","options":{},"matcher":"toBe","expected":"SELECT\n  *,\n  ROW_NUMBER() OVER wnd AS next_value\nFROM\n  tbl\nWINDOW\n  wnd AS (\n    PARTITION BY\n      id\n    ORDER BY\n      time\n  );"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats multiple WINDOW specifications",
+    "source": "features/window.ts:26",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM table1 WINDOW w1 AS (PARTITION BY col1), w2 AS (PARTITION BY col1, col2);","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  table1\nWINDOW\n  w1 AS (\n    PARTITION BY\n      col1\n  ),\n  w2 AS (\n    PARTITION BY\n      col1,\n      col2\n  );"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats LIMIT with two comma-separated values on single line",
+    "source": "features/limiting.ts:14",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM tbl LIMIT 5, 10;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  tbl\nLIMIT\n  5, 10;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats LIMIT with complex expressions",
+    "source": "features/limiting.ts:27",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM tbl LIMIT abs(-5) - 1, (2 + 3) * 5;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  tbl\nLIMIT\n  abs(-5) - 1, (2 + 3) * 5;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats LIMIT with comments",
+    "source": "features/limiting.ts:40",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"SELECT * FROM tbl LIMIT --comment\n 5,--comment\n6;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  tbl\nLIMIT --comment\n  5, --comment\n  6;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats LIMIT in tabular style",
+    "source": "features/limiting.ts:54",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"SELECT * FROM tbl LIMIT 5, 6;","options":{"indentStyle":"tabularLeft"},"matcher":"toBe","expected":"SELECT    *\nFROM      tbl\nLIMIT     5, 6;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / formats LIMIT of single value and OFFSET",
+    "source": "features/limiting.ts:65",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"SELECT * FROM tbl LIMIT 5 OFFSET 8;","options":{},"matcher":"toBe","expected":"SELECT\n  *\nFROM\n  tbl\nLIMIT\n  5\nOFFSET\n  8;"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / preserves data type keyword case by default",
+    "source": "options/dataTypeCase.ts:6",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"CREATE TABLE users ( user_id iNt PRIMARY KEY, total_earnings Decimal(5, 2) NOT NULL )","options":{},"matcher":"toBe","expected":"CREATE TABLE users (\n  user_id iNt PRIMARY KEY,\n  total_earnings Decimal(5, 2) NOT NULL\n)"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts data type keyword case to uppercase",
+    "source": "options/dataTypeCase.ts:18",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"CREATE TABLE users ( user_id iNt PRIMARY KEY, total_earnings Decimal(5, 2) NOT NULL )","options":{"dataTypeCase":"upper"},"matcher":"toBe","expected":"CREATE TABLE users (\n  user_id INT PRIMARY KEY,\n  total_earnings DECIMAL(5, 2) NOT NULL\n)"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / converts data type keyword case to lowercase",
+    "source": "options/dataTypeCase.ts:33",
+    "origin": "javascript",
+    "status": "unsupported-option",
+    "assertions": [
+      {"sql":"CREATE TABLE users ( user_id iNt PRIMARY KEY, total_earnings Decimal(5, 2) NOT NULL )","options":{"dataTypeCase":"lower"},"matcher":"toBe","expected":"CREATE TABLE users (\n  user_id int PRIMARY KEY,\n  total_earnings decimal(5, 2) NOT NULL\n)"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports REPLACE INTO syntax",
+    "source": "sqlite.test.ts:114",
+    "origin": "javascript",
+    "status": "matches",
+    "assertions": [
+      {"sql":"REPLACE INTO tbl VALUES (1,'Leopard'),(2,'Dog');","options":{},"matcher":"toBe","expected":"REPLACE INTO\n  tbl\nVALUES\n  (1, 'Leopard'),\n  (2, 'Dog');"}
+    ]
+  },
+  {
+    "name": "SqliteFormatter / supports ON CONFLICT .. DO UPDATE syntax",
+    "source": "sqlite.test.ts:124",
+    "origin": "javascript",
+    "status": "behavior-difference",
+    "assertions": [
+      {"sql":"INSERT INTO tbl VALUES (1,'Leopard') ON CONFLICT DO UPDATE SET foo=1;","options":{},"matcher":"toBe","expected":"INSERT INTO\n  tbl\nVALUES\n  (1, 'Leopard')\nON CONFLICT DO UPDATE\nSET\n  foo = 1;"}
+    ]
+  }
+]

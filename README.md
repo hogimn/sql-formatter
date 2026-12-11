@@ -7,7 +7,9 @@
 
 [**Try the SQL Formatter demo**](https://hogimn.github.io/sql-formatter/)
 
-This repository contains the C# port of the popular [Java SQL formatter](https://github.com/vertical-blank/sql-formatter)
+This project is a C# port of the [Java SQL formatter](https://github.com/vertical-blank/sql-formatter).
+It also draws on the [JavaScript SQL Formatter](https://github.com/sql-formatter-org/sql-formatter)
+for dialect definitions, keyword lists, and compatibility tests.
 
 This does not support:
 

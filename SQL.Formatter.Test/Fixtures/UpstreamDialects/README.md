@@ -21,7 +21,7 @@ status.
 
 ```powershell
 $env:SQL_FORMATTER_JS_PARITY = '1'
-dotnet test SQL.Formatter.Test --filter FullyQualifiedName~UpstreamDialectTest
+dotnet test SQL.Formatter.Test --filter FullyQualifiedName~CompareWithUpstream
 Remove-Item Env:SQL_FORMATTER_JS_PARITY
 ```
 

@@ -1,6 +1,6 @@
 ﻿using Xunit;
 
-namespace SQL.Formatter.Test
+namespace SQL.Formatter.Test.Api
 {
     public class ModifiedFormatterTest
     {

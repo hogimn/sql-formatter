@@ -1,0 +1,11 @@
+[
+  {
+    "name": "DialectTest.FormatNewDialect",
+    "source": "DialectTest.cs",
+    "assertions": [
+      {"sql":"select u&'a,b' from \"t\" fetch first 1 row only","options":{"case":"UPPER"},"matcher":"toContain","expected":"u&'a,b'"},
+      {"sql":"select u&'a,b' from \"t\" fetch first 1 row only","options":{"case":"UPPER"},"matcher":"toContain","expected":"FETCH FIRST"},
+      {"sql":{"sql":"select u&'a,b' from \"t\" fetch first 1 row only","options":{"case":"UPPER"}},"options":{"case":"UPPER"},"matcher":"toBe","expected":{"sql":"select u&'a,b' from \"t\" fetch first 1 row only","options":{"case":"UPPER"}}}
+    ]
+  }
+]

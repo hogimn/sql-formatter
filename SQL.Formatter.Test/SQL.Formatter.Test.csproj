@@ -12,7 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\SQL.Formatter\SQL.Formatter.csproj" />
-    <None Update="Fixtures\UpstreamDialects\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures\*Dialects\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.7.2" />

@@ -1,0 +1,11 @@
+[
+  {
+    "name": "DialectTest.FormatNewDialect",
+    "source": "DialectTest.cs",
+    "assertions": [
+      {"sql":"select gx'0041' from t optimize for 1 row","options":{"case":"UPPER"},"matcher":"toContain","expected":"gx'0041'"},
+      {"sql":"select gx'0041' from t optimize for 1 row","options":{"case":"UPPER"},"matcher":"toContain","expected":"OPTIMIZE FOR"},
+      {"sql":{"sql":"select gx'0041' from t optimize for 1 row","options":{"case":"UPPER"}},"options":{"case":"UPPER"},"matcher":"toBe","expected":{"sql":"select gx'0041' from t optimize for 1 row","options":{"case":"UPPER"}}}
+    ]
+  }
+]

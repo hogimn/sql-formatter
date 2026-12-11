@@ -6,9 +6,9 @@ using SQL.Formatter.Core;
 
 namespace SQL.Formatter.Test
 {
-    internal static class UpstreamDialectAssertion
+    internal static class DialectFixtureAssertion
     {
-        public static string Compare(string dialect, JsonElement assertion)
+        public static string Compare(string dialect, JsonElement assertion, bool upstream)
         {
             var input = assertion.GetProperty("sql");
             var expectation = assertion.GetProperty("expected");
@@ -18,13 +18,13 @@ namespace SQL.Formatter.Test
             string actual;
             try
             {
-                expected = ResolveSql(dialect, expectation);
+                expected = ResolveSql(dialect, expectation, upstream);
                 if (matcher == "toThrowErrorMatchingInlineSnapshot")
                 {
                     expected = JsonSerializer.Deserialize<string>(expected);
                 }
 
-                actual = Format(dialect, assertion);
+                actual = Format(dialect, assertion, upstream);
             }
             catch (UnsupportedOptionException error)
             {
@@ -45,22 +45,31 @@ namespace SQL.Formatter.Test
                 return $"Expected error: {expected}\nInput: {input}\nActual output:\n{actual}";
             }
 
-            return actual.Replace("\r\n", "\n") == expected.Replace("\r\n", "\n")
+            var matchesOutput = matcher == "toContain"
+                ? actual.Contains(expected, StringComparison.Ordinal)
+                : upstream
+                    ? actual.Replace("\r\n", "\n") == expected.Replace("\r\n", "\n")
+                    : actual == expected;
+            return matchesOutput
                 ? null
                 : $"Input: {input}\nExpected:\n{expected}\nActual:\n{actual}";
         }
 
-        private static string ResolveSql(string dialect, JsonElement value) =>
-            value.ValueKind == JsonValueKind.Object ? Format(dialect, value) : value.GetString();
+        private static string ResolveSql(string dialect, JsonElement value, bool upstream) =>
+            value.ValueKind == JsonValueKind.Object ? Format(dialect, value, upstream) : value.GetString();
 
-        private static string Format(string dialect, JsonElement call)
+        private static string Format(string dialect, JsonElement call, bool upstream)
         {
             var config = FormatConfig.Builder();
             var width = 2;
             var tabs = false;
 
             // C# counts newline characters, while JavaScript counts blank lines.
-            config.LinesBetweenQueries(2);
+            if (upstream)
+            {
+                config.LinesBetweenQueries(2);
+            }
+
             foreach (var option in call.GetProperty("options").EnumerateObject())
             {
                 switch (option.Name)
@@ -72,6 +81,7 @@ namespace SQL.Formatter.Test
                         tabs = option.Value.GetBoolean();
                         break;
                     case "keywordCase":
+                    case "case":
                         config.Case(Enum.Parse<CaseTypes>(option.Value.GetString(), true));
                         break;
                     case "expressionWidth":
@@ -91,7 +101,7 @@ namespace SQL.Formatter.Test
             }
 
             config.Indent(tabs ? "\t" : new string(' ', width));
-            return SqlFormatter.Of(dialect).Format(ResolveSql(dialect, call.GetProperty("sql")), config.Build());
+            return SqlFormatter.Of(dialect).Format(ResolveSql(dialect, call.GetProperty("sql"), upstream), config.Build());
         }
 
         private static void ConfigureParameters(FormatConfig.FormatConfigBuilder config, JsonElement parameters)

@@ -1,0 +1,11 @@
+[
+  {
+    "name": "DialectTest.FormatNewDialect",
+    "source": "DialectTest.cs",
+    "assertions": [
+      {"sql":"select {id:UInt64} from t prewhere x != 1","options":{"case":"UPPER"},"matcher":"toContain","expected":"{id:UInt64}"},
+      {"sql":"select {id:UInt64} from t prewhere x != 1","options":{"case":"UPPER"},"matcher":"toContain","expected":"PREWHERE"},
+      {"sql":{"sql":"select {id:UInt64} from t prewhere x != 1","options":{"case":"UPPER"}},"options":{"case":"UPPER"},"matcher":"toBe","expected":{"sql":"select {id:UInt64} from t prewhere x != 1","options":{"case":"UPPER"}}}
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "name": "DialectTest.FormatNewDialect",
+    "source": "DialectTest.cs",
+    "assertions": [
+      {"sql":"select x'01' from `t` where x = 1","options":{"case":"UPPER"},"matcher":"toContain","expected":"x'01'"},
+      {"sql":"select x'01' from `t` where x = 1","options":{"case":"UPPER"},"matcher":"toContain","expected":"WHERE"},
+      {"sql":{"sql":"select x'01' from `t` where x = 1","options":{"case":"UPPER"}},"options":{"case":"UPPER"},"matcher":"toBe","expected":{"sql":"select x'01' from `t` where x = 1","options":{"case":"UPPER"}}}
+    ]
+  }
+]

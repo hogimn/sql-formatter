@@ -1,0 +1,11 @@
+[
+  {
+    "name": "DialectTest.FormatNewDialect",
+    "source": "DialectTest.cs",
+    "assertions": [
+      {"sql":"select r'''a,b''' qualify row_number() over () = 1","options":{"case":"UPPER"},"matcher":"toContain","expected":"r'''a,b'''"},
+      {"sql":"select r'''a,b''' qualify row_number() over () = 1","options":{"case":"UPPER"},"matcher":"toContain","expected":"QUALIFY"},
+      {"sql":{"sql":"select r'''a,b''' qualify row_number() over () = 1","options":{"case":"UPPER"}},"options":{"case":"UPPER"},"matcher":"toBe","expected":{"sql":"select r'''a,b''' qualify row_number() over () = 1","options":{"case":"UPPER"}}}
+    ]
+  }
+]

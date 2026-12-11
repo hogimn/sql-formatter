@@ -46,10 +46,6 @@ h1 span { color: var(--accent); }
 .field select:focus { border-color: #80b94b; box-shadow: 0 0 0 2px rgba(179, 240, 106, .12); }
 .compact-field { min-width: 115px; }
 .width-field { min-width: 100px; }
-.format-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; margin-left: auto; padding: 0 16px; border: 0; border-radius: 6px; background: var(--accent); color: #182316; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; white-space: nowrap; }
-.format-button:hover { background: #c6ff83; transform: translateY(-1px); }
-.format-button:active { transform: translateY(0); }
-.format-button span { font-size: 14px; }
 
 .editor-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 390px; }
 .editor-panel { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border); }
@@ -85,7 +81,6 @@ textarea::placeholder { color: #697487; }
     .toolbar { flex-wrap: wrap; }
     .field { flex: 1 1 150px; }
     .compact-field { flex: 1 1 100px; }
-    .format-button { flex: 1 1 100%; margin-left: 0; }
 }
 
 @media (max-width: 620px) {

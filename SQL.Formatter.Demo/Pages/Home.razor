@@ -28,7 +28,7 @@
             <div class="toolbar">
                 <label class="field">
                     <span>Dialect</span>
-                    <select @bind="_dialect">
+                    <select @bind="_dialect" @bind:after="ChangeDialect">
                         <option value="sql">Standard SQL</option>
                         <option value="mariadb">MariaDB</option>
                         <option value="mysql">MySQL</option>
@@ -53,7 +53,7 @@
                 </label>
                 <label class="field">
                     <span>Keywords</span>
-                    <select @bind="_case">
+                    <select @bind="_case" @bind:after="FormatQuery">
                         <option value="NONE">Keep as typed</option>
                         <option value="UPPER">UPPERCASE</option>
                         <option value="LOWER">lowercase</option>
@@ -61,7 +61,7 @@
                 </label>
                 <label class="field compact-field">
                     <span>Indent</span>
-                    <select @bind="_indent">
+                    <select @bind="_indent" @bind:after="FormatQuery">
                         <option value="2">2 spaces</option>
                         <option value="4">4 spaces</option>
                         <option value="tab">Tab</option>
@@ -69,15 +69,12 @@
                 </label>
                 <label class="field compact-field width-field">
                     <span>Line width</span>
-                    <select @bind="_lineWidth">
+                    <select @bind="_lineWidth" @bind:after="FormatQuery">
                         <option value="50">50</option>
                         <option value="80">80</option>
                         <option value="120">120</option>
                     </select>
                 </label>
-                <button class="format-button" @onclick="FormatQuery" type="button">
-                    <span aria-hidden="true">✦</span> Format SQL
-                </button>
             </div>
 
             <div class="editor-grid">
@@ -86,7 +83,7 @@
                         <div><span class="panel-index">01</span><h2>Input</h2></div>
                         <span class="panel-hint">Paste your SQL</span>
                     </div>
-                    <textarea aria-label="SQL input" @bind="_query" @bind:event="oninput" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                    <textarea aria-label="SQL input" @bind="_query" @bind:event="oninput" @bind:after="UpdateQuery" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
                 </section>
 
                 <section class="editor-panel output-panel">
@@ -118,7 +115,32 @@
 </div>
 
 @code {
-    private string _query = "select id, name from users where active = 1 and created_at >= '2024-01-01' order by name;";
+    private static readonly IReadOnlyDictionary<string, string> Examples = new Dictionary<string, string>
+    {
+        ["sql"] = "select id, name from users where active = 1 and created_at >= '2024-01-01' order by name;",
+        ["mariadb"] = "select customer_id, group_concat(product_name order by product_name separator ', ') as products from order_items group by customer_id;",
+        ["mysql"] = "select date_format(created_at, '%Y-%m') as order_month, count(*) as orders from orders group by order_month order by order_month;",
+        ["db2"] = "select employee_id, salary from employees order by salary desc fetch first 5 rows only;",
+        ["plsql"] = "select employee_id, manager_id, last_name, level as org_depth from employees start with manager_id is null connect by prior employee_id = manager_id order siblings by last_name;",
+        ["n1ql"] = "select o.id, item.sku from orders as o unnest o.items as item where item.quantity > 1;",
+        ["postgresql"] = "select distinct on (customer_id) customer_id, created_at, total from orders order by customer_id, created_at desc;",
+        ["redshift"] = "select order_id, customer_id, total from orders as o qualify row_number() over (partition by customer_id order by total desc) = 1;",
+        ["spark"] = "select user_id, tag from events lateral view explode(tags) t as tag where tag is not null;",
+        ["tsql"] = "select top (10) o.OrderId, o.TotalAmount from dbo.Orders as o where o.CustomerId = @CustomerId order by o.OrderDate desc;",
+        ["bigquery"] = "select event_name, count(*) as events from `analytics.events`, unnest(event_params) as param where param.key = 'page_title' group by event_name;",
+        ["clickhouse"] = "select customer_id, uniqExact(product_id) as products from order_items group by customer_id order by products desc limit 3 by customer_id;",
+        ["db2i"] = "select date(order_timestamp) as order_day, count(*) as total from orders where order_timestamp >= current timestamp - 7 days group by date(order_timestamp);",
+        ["duckdb"] = "select region, sum(amount) as revenue from read_csv_auto('sales.csv') group by all order by revenue desc;",
+        ["hive"] = "select user_id, tag from events lateral view explode(tags) t as tag distribute by user_id sort by user_id, tag;",
+        ["singlestoredb"] = "select id, JSON_EXTRACT_STRING(details, 'campaign') as campaign from events where event_type = 'click' order by id desc limit 10;",
+        ["snowflake"] = "select e.id, f.value::string as tag from events as e, lateral flatten(input => e.tags) as f where f.value is not null;",
+        ["sqlite"] = "select json_extract(payload, '$.event') as event, count(*) as total from logs group by event order by total desc limit 5;",
+        ["tidb"] = "select /*+ USE_INDEX(orders, idx_customer) */ id, total from orders where customer_id = 42 order by id desc limit 10;",
+        ["trino"] = "select o.order_id, item.sku from orders as o cross join unnest(o.items) as item(sku) where item.sku is not null;"
+    };
+
+    private readonly Dictionary<string, string> _drafts = new();
+    private string _query = string.Empty;
     private string _formatted = string.Empty;
     private string? _error;
     private string _dialect = "sql";
@@ -128,6 +150,18 @@
 
     protected override void OnInitialized()
     {
+        ChangeDialect();
+    }
+
+    private void ChangeDialect()
+    {
+        _query = _drafts.TryGetValue(_dialect, out var draft) ? draft : Examples[_dialect];
+        FormatQuery();
+    }
+
+    private void UpdateQuery()
+    {
+        _drafts[_dialect] = _query;
         FormatQuery();
     }
 

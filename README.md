@@ -80,6 +80,16 @@ SQL formatter supports the following dialects:
 - **redshift** - [Amazon Redshift][]
 - **spark** - [Spark][]
 - **tsql** - [SQL Server Transact-SQL][tsql]
+- **bigquery** - [BigQuery][]
+- **clickhouse** - [ClickHouse][]
+- **db2i** - [IBM Db2 for i][]
+- **duckdb** - [DuckDB][]
+- **hive** - [Hive][]
+- **singlestoredb** - [SingleStoreDB][]
+- **snowflake** - [Snowflake][]
+- **sqlite** - [SQLite][]
+- **tidb** - [TiDB][]
+- **trino** - [Trino][]
 
 I’m currently using the default dialect for Oracle SQL, and it performs well for my needs.  
 As such, I don’t have the motivation to maintain or expand support for other dialects.  
@@ -132,13 +142,23 @@ WHERE
   foo = 'bar'
 ```
 
-[standard sql]: https://en.wikipedia.org/wiki/SQL:2011
-[couchbase n1ql]: http://www.couchbase.com/n1ql
-[ibm db2]: https://www.ibm.com/analytics/us/en/technology/db2/
-[oracle pl/sql]: http://www.oracle.com/technetwork/database/features/plsql/index.html
+[standard sql]: https://www.iso.org/standard/76584.html
+[couchbase n1ql]: https://docs.couchbase.com/server/current/n1ql/n1ql-language-reference/index.html
+[ibm db2]: https://www.ibm.com/support/pages/sql-reference-cross-platform-development-0
+[oracle pl/sql]: https://docs.oracle.com/en/database/oracle/oracle-database/26/lnpls/
 [amazon redshift]: https://docs.aws.amazon.com/redshift/latest/dg/cm_chap_SQLCommandRef.html
-[spark]: https://spark.apache.org/docs/latest/api/sql/index.html
-[postgresql]: https://www.postgresql.org/
-[mariadb]: https://mariadb.com/
-[mysql]: https://www.mysql.com/
-[tsql]: https://docs.microsoft.com/en-us/sql/sql-server/
+[spark]: https://spark.apache.org/docs/latest/sql-ref.html
+[postgresql]: https://www.postgresql.org/docs/current/sql.html
+[mariadb]: https://mariadb.com/docs/server/reference/sql-statements
+[mysql]: https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html
+[tsql]: https://learn.microsoft.com/en-us/sql/t-sql/language-reference
+[bigquery]: https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax
+[clickhouse]: https://clickhouse.com/docs/reference/home
+[ibm db2 for i]: https://www.ibm.com/docs/en/i/7.4.0?topic=reference-about-sql
+[duckdb]: https://duckdb.org/docs/current/sql/introduction
+[hive]: https://hive.apache.org/docs/latest/language/
+[singlestoredb]: https://docs.singlestore.com/db/v9.0/reference/sql-reference/
+[snowflake]: https://docs.snowflake.com/en/sql-reference
+[sqlite]: https://www.sqlite.org/lang.html
+[tidb]: https://docs.pingcap.com/tidb/stable/sql-statement-overview/
+[trino]: https://trino.io/docs/current/sql.html

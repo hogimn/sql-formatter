@@ -6,6 +6,9 @@ namespace SQL.Formatter.Language
     public class RedshiftFormatter : AbstractFormatter
     {
         private static readonly List<string> s_reservedWords = new List<string>{
+                "ANY", "AUTO", "AZ64", "BETWEEN", "CROSS", "CSV", "GROUP", "IN", "INNER", "IS", "ISNULL",
+                "KEY", "LANGUAGE", "LIKE", "MOSTLY16", "NOT", "NOTNULL", "NULL", "OID", "OUTER",
+                "RESPECT", "RUNLENGTH", "SECRET_ARN", "SHAPEFILE", "SNAPSHOT", "SOME", "ZSTD",
         "AES128",
         "AES256",
         "ALLOWOVERWRITE",

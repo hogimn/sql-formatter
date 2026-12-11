@@ -42,7 +42,7 @@ namespace SQL.Formatter.Core
 
             _operatorPattern = GetCachedRegex(
                 RegexUtil.CreateOperatorRegex(
-                    new JSLikeList<string>(new List<string> { "<>", "<=", ">=" }).With(cfg.Operators)));
+                    new JSLikeList<string>(new List<string> { "<>", "<=", ">=", "!=" }).With(cfg.Operators)));
 
             _blockCommentPattern = s_blockCommentPattern;
             _lineCommentPattern = GetCachedRegex(

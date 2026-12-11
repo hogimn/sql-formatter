@@ -2,6 +2,11 @@ MIT License
 
 Copyright (c) 2022 Hoki Min
 
+Dialect vocabulary and test fixtures adapted from sql-formatter 15.10.0
+Copyright (c) 2016-2020 ZeroTurnaround LLC
+Copyright (c) 2020-2021 George Leslie-Waksman and other contributors
+Copyright (c) 2021-Present inferrinizzard and other contributors
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

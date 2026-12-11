@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace SQL.Formatter.Language
 {
@@ -23,6 +24,33 @@ namespace SQL.Formatter.Language
         {
             s_literals = Preset.Presets.ToList()
                 .ToDictionary(preset => preset.GetKey(), preset => preset.GetRegex());
+            s_literals.Add("''-qq", Quoted("'"));
+            s_literals.Add("\"\"-qq", Quoted("\""));
+            s_literals.Add("U&:''-qq", @"(?i:U&)?" + Quoted("'"));
+            s_literals.Add("G|N:''-qq", @"(?i:G|N)?" + Quoted("'"));
+            s_literals.Add("X:''-raw!", @"(?i:X)'[^']*'");
+            s_literals.Add("X|BX|GX|UX:''-raw!", @"(?i:X|BX|GX|UX)'[^']*'");
+            s_literals.Add("B|X:''-raw!", @"(?i:B|X)'[^']*'");
+            s_literals.Add("E:''-qq-bs!", @"(?i:E)" + s_literals[SingleQuote]);
+            s_literals.Add("N:''-qq-bs", @"(?i:N)?" + s_literals[SingleQuote]);
+            s_literals.Add("R|B|RB|BR:''-raw!", @"(?i:R|B|RB|BR)'[^']*'");
+            s_literals.Add("R|B|RB|BR:\"\"-raw!", "(?i:R|B|RB|BR)\"[^\"]*\"");
+            s_literals.Add("R|B|RB|BR:'''..'''", TripleQuoted("'''"));
+            s_literals.Add("R|B|RB|BR:\"\"\"..\"\"\"", TripleQuoted("\"\"\""));
+            s_literals.Add("ClickHouseParameter", @"\{[^:{}']+:[^}]+\}");
+        }
+
+        private static string Quoted(string quote)
+        {
+            var delimiter = Regex.Escape(quote);
+            return delimiter + "(?:" + delimiter + delimiter + "|[^" + delimiter + "])*" + delimiter;
+        }
+
+        private static string TripleQuoted(string quote)
+        {
+            var delimiter = Regex.Escape(quote);
+            return "(?i:R|B|RB|BR)?" + delimiter + @"(?:\\[\s\S]|" +
+                "(?!" + delimiter + @")[^\\])*" + delimiter;
         }
 
         public static string Get(string key) => s_literals[key];

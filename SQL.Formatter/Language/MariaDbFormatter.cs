@@ -6,6 +6,7 @@ namespace SQL.Formatter.Language
     public class MariaDbFormatter : AbstractFormatter
     {
         private static readonly List<string> s_reservedWords = new List<string>{
+                "DELETE_DOMAIN_ID", "OFFSET", "ROW_NUMBER",
         "ACCESSIBLE",
         "ADD",
         "ALL",

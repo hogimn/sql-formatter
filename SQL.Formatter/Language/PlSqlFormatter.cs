@@ -6,6 +6,7 @@ namespace SQL.Formatter.Language
     public class PlSqlFormatter : AbstractFormatter
     {
         private static readonly List<string> s_reservedWords = new List<string>{
+                "ARROW", "FORM", "PUBLIC", "TRANSAC",
         "A",
         "ACCESSIBLE",
         "AGENT",

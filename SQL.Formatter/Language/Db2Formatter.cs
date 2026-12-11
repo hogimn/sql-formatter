@@ -6,6 +6,7 @@ namespace SQL.Formatter.Language
     public class Db2Formatter : AbstractFormatter
     {
         private static readonly List<string> s_reservedWords = new List<string>{
+                "FIRST1", "IMPORT", "ISNULL", "LAST3", "NOT2", "NOTNULL", "OFF", "PERCENT", "PUBLIC",
         "ABS",
         "ACTIVATE",
         "ALIAS",

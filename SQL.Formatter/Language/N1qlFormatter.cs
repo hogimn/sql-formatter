@@ -6,6 +6,10 @@ namespace SQL.Formatter.Language
     public class N1qlFormatter : AbstractFormatter
     {
         private static readonly List<string> s_reservedWords = new List<string>{
+                "ADVISE", "AT", "COMMITTED", "CORRELATED", "CURRENT", "FILTER", "FLUSH", "FOLLOWING",
+                "FTS", "GOLANG", "GROUPS", "HASH", "ISOLATION", "JAVASCRIPT", "LANGUAGE", "LEVEL", "NL",
+                "NO", "NTH_VALUE", "NULLS", "OPTIONS", "OTHERS", "PRECEDING", "PROBE", "PUBLIC", "RANGE",
+                "RESPECT", "ROW", "ROWS", "SAVEPOINT", "SCOPE", "TIES", "TRAN", "UNBOUNDED", "WINDOW",
         "ALL",
         "ALTER",
         "ANALYZE",

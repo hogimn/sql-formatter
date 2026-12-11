@@ -53,7 +53,12 @@ namespace SQL.Formatter.Core
 
         public string Format(string query)
         {
-            _tokens = Tokenizer().Tokenize(query);
+            return Format(query, null);
+        }
+
+        internal string Format(string query, Tokenizer tokenizer)
+        {
+            _tokens = (tokenizer ?? Tokenizer()).Tokenize(query);
             return GetFormattedQueryFromTokens(query.Length).Trim();
         }
 

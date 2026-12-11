@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using SQL.Formatter.Core.Util;
 
@@ -25,6 +26,7 @@ namespace SQL.Formatter.Core
         private readonly Regex _reservedTopLevelNoIndentPattern;
         private readonly Regex _reservedNewLinePattern;
         private readonly Regex _reservedPlainPattern;
+        private readonly Dictionary<char, Regex> _reservedPlainPatternsByInitial;
 
         private readonly Regex _wordPattern;
         private readonly Regex _stringPattern;
@@ -36,7 +38,11 @@ namespace SQL.Formatter.Core
         private readonly Regex _indentNamedPlaceholderPattern;
         private readonly Regex _stringNamedPlaceholderPattern;
 
-        public Tokenizer(DialectConfig cfg)
+        public Tokenizer(DialectConfig cfg) : this(cfg, partitionReservedWords: false)
+        {
+        }
+
+        internal Tokenizer(DialectConfig cfg, bool partitionReservedWords)
         {
             _numberPattern = s_numberPattern;
 
@@ -57,8 +63,16 @@ namespace SQL.Formatter.Core
             _reservedNewLinePattern =
                 GetCachedRegex(
                     RegexUtil.CreateReservedWordRegex(new JSLikeList<string>(cfg.ReservedNewlineWords)));
-            _reservedPlainPattern =
-                GetCachedRegex(RegexUtil.CreateReservedWordRegex(new JSLikeList<string>(cfg.ReservedWords)));
+            var reservedWordsPattern = RegexUtil.CreateReservedWordRegex(new JSLikeList<string>(cfg.ReservedWords));
+            _reservedPlainPattern = GetCachedRegex(reservedWordsPattern);
+            if (partitionReservedWords && cfg.ReservedWords.All(IsAsciiKeyword))
+            {
+                // Keep the same matching rules, but only try alternatives with the same initial.
+                _reservedPlainPatternsByInitial = cfg.ReservedWords
+                    .GroupBy(word => char.ToUpperInvariant(word[0]))
+                    .ToDictionary(group => group.Key, group => new Regex(
+                        RegexUtil.CreateReservedWordRegex(new JSLikeList<string>(group.ToList()))));
+            }
 
             _wordPattern =
                 GetCachedRegex(RegexUtil.CreateWordRegex(new JSLikeList<string>(cfg.SpecialWordChars)));
@@ -231,9 +245,20 @@ namespace SQL.Formatter.Core
                 return token;
             }
 
+            var plainPattern = _reservedPlainPattern;
+            if (_reservedPlainPatternsByInitial != null && input[offset] < 128)
+            {
+                _reservedPlainPatternsByInitial.TryGetValue(char.ToUpperInvariant(input[offset]), out plainPattern);
+            }
+
             return GetTokenOnFirstMatch(
-                input, offset, TokenTypes.RESERVED, _reservedPlainPattern, whitespaceStart, whitespaceLength);
+                input, offset, TokenTypes.RESERVED, plainPattern, whitespaceStart, whitespaceLength);
         }
+
+        private static bool IsAsciiKeyword(string word) =>
+            word.Length > 0 && word[0] != ' ' && word.All(c =>
+                (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                c == '_' || c == '-' || c == ' ');
 
         private Token GetStringToken(string input, int offset, int whitespaceStart, int whitespaceLength) =>
             GetTokenOnFirstMatch(

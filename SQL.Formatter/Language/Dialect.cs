@@ -59,12 +59,15 @@ namespace SQL.Formatter.Language
         public readonly string Name;
         public readonly Func<FormatConfig, AbstractFormatter> Func;
         public readonly List<string> Aliases;
+        internal readonly Lazy<Tokenizer> Tokenizer;
 
         private Dialect(Func<FormatConfig, AbstractFormatter> func, string name, params string[] aliases)
         {
             Func = func;
             Name = name;
             Aliases = new List<string>(aliases);
+            Tokenizer = new Lazy<Tokenizer>(() =>
+                new Tokenizer(func(FormatConfig.Builder().Build()).DoDialectConfig(), partitionReservedWords: true));
         }
 
         private bool Matches(string name)

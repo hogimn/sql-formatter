@@ -68,17 +68,21 @@ namespace SQL.Formatter
         {
 
             private readonly Func<FormatConfig, AbstractFormatter> underlying;
+            private readonly Lazy<Tokenizer> _tokenizer;
 
             public Formatter(Func<FormatConfig, AbstractFormatter> underlying)
             {
                 this.underlying = underlying;
             }
 
-            public Formatter(Dialect dialect) : this(dialect.Func) { }
+            public Formatter(Dialect dialect) : this(dialect.Func)
+            {
+                _tokenizer = dialect.Tokenizer;
+            }
 
             public string Format(string query, FormatConfig cfg)
             {
-                return underlying.Invoke(cfg).Format(query);
+                return underlying.Invoke(cfg).Format(query, _tokenizer?.Value);
             }
 
             public string Format<T>(string query, string indent, List<T> parameters)

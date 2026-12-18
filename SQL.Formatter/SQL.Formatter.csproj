@@ -19,6 +19,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="..\LICENSE" Pack="True" PackagePath="" />
+    <None Include="..\THIRD-PARTY-NOTICES" Pack="True" PackagePath="" />
     <None Include="..\README.md">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>

@@ -71,7 +71,8 @@ namespace SQL.Formatter.Core
                 _reservedPlainPatternsByInitial = cfg.ReservedWords
                     .GroupBy(word => char.ToUpperInvariant(word[0]))
                     .ToDictionary(group => group.Key, group => new Regex(
-                        RegexUtil.CreateReservedWordRegex(new JSLikeList<string>(group.ToList()))));
+                        RegexUtil.CreateReservedWordRegex(new JSLikeList<string>(group.ToList())),
+                        RegexOptions.CultureInvariant));
             }
 
             _wordPattern =
@@ -277,8 +278,12 @@ namespace SQL.Formatter.Core
             var match = GetMatchOnFirstMatch(input, offset, _indentNamedPlaceholderPattern);
             if (match != null)
             {
+                var indexedMatch = GetMatchOnFirstMatch(input, offset, _indexedPlaceholderPattern);
                 return new Token(TokenTypes.PLACEHOLDER, match.Value, key: match.Value.Substring(1),
-                    input: input, wsStart: whitespaceStart, wsLen: whitespaceLength);
+                    input: input, wsStart: whitespaceStart, wsLen: whitespaceLength)
+                {
+                    IsNumberedPlaceholder = indexedMatch?.Length == match.Length
+                };
             }
 
             match = GetMatchOnFirstMatch(input, offset, _stringNamedPlaceholderPattern);
@@ -294,7 +299,10 @@ namespace SQL.Formatter.Core
             if (match != null)
             {
                 return new Token(TokenTypes.PLACEHOLDER, match.Value, key: match.Value.Substring(1),
-                    input: input, wsStart: whitespaceStart, wsLen: whitespaceLength);
+                    input: input, wsStart: whitespaceStart, wsLen: whitespaceLength)
+                {
+                    IsNumberedPlaceholder = match.Length > 1
+                };
             }
 
             return null;
@@ -359,7 +367,7 @@ namespace SQL.Formatter.Core
                 }
             }
 
-            var regex = new Regex(pattern);
+            var regex = new Regex(pattern, RegexOptions.CultureInvariant);
 
             lock (s_regexCacheLock)
             {

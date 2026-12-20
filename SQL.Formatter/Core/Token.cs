@@ -9,6 +9,8 @@ namespace SQL.Formatter.Core
         public readonly string Regex;
         public readonly string Key;
 
+        internal bool IsNumberedPlaceholder { get; set; }
+
         private readonly string _input;
         public readonly int WhitespaceStart;
         public readonly int WhitespaceLength;
@@ -19,6 +21,26 @@ namespace SQL.Formatter.Core
             (_input != null && WhitespaceLength > 0)
             ? _input.Substring(WhitespaceStart, WhitespaceLength)
             : string.Empty;
+
+        internal string LineIndentBefore
+        {
+            get
+            {
+                var whitespace = WhitespaceBefore;
+                var lineBreak = whitespace.LastIndexOfAny(s_lineBreaks);
+                if (lineBreak >= 0)
+                {
+                    return whitespace.Substring(lineBreak + 1);
+                }
+
+                return WhitespaceStart == 0 || (_input != null &&
+                    (_input[WhitespaceStart - 1] == '\r' || _input[WhitespaceStart - 1] == '\n'))
+                    ? whitespace
+                    : string.Empty;
+            }
+        }
+
+        private static readonly char[] s_lineBreaks = { '\r', '\n' };
 
         public Token(
             TokenTypes type,
@@ -40,12 +62,18 @@ namespace SQL.Formatter.Core
 
         public Token WithWhitespace(string input, int start, int length)
         {
-            return new Token(Type, Value, Regex, Key, input, start, length);
+            return new Token(Type, Value, Regex, Key, input, start, length)
+            {
+                IsNumberedPlaceholder = IsNumberedPlaceholder
+            };
         }
 
         public Token WithKey(string key)
         {
-            return new Token(Type, Value, Regex, key, _input, WhitespaceStart, WhitespaceLength);
+            return new Token(Type, Value, Regex, key, _input, WhitespaceStart, WhitespaceLength)
+            {
+                IsNumberedPlaceholder = IsNumberedPlaceholder
+            };
         }
 
         public override string ToString()
@@ -54,19 +82,19 @@ namespace SQL.Formatter.Core
         }
 
         private static readonly Regex s_and =
-             new Regex("^AND$", RegexOptions.IgnoreCase);
+             new Regex("^AND$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex s_between =
-            new Regex("^BETWEEN$", RegexOptions.IgnoreCase);
+            new Regex("^BETWEEN$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex s_limit =
-            new Regex("^LIMIT$", RegexOptions.IgnoreCase);
+            new Regex("^LIMIT$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex s_set =
-            new Regex("^SET$", RegexOptions.IgnoreCase);
+            new Regex("^SET$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex s_by =
-            new Regex("^BY$", RegexOptions.IgnoreCase);
+            new Regex("^BY$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex s_window =
-            new Regex("^WINDOW$", RegexOptions.IgnoreCase);
+            new Regex("^WINDOW$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex s_end =
-            new Regex("^END$", RegexOptions.IgnoreCase);
+            new Regex("^END$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private static bool IsToken(Token token, TokenTypes type, Regex regex)
         {

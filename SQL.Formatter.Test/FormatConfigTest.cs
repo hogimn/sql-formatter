@@ -1,4 +1,6 @@
-﻿using SQL.Formatter.Core;
+﻿using System.Collections.Generic;
+using System.Globalization;
+using SQL.Formatter.Core;
 using SQL.Formatter.Language;
 using Xunit;
 
@@ -170,6 +172,34 @@ namespace SQL.Formatter.Test
 #pragma warning disable CS0618
             Assert.Equal(expectedUppercase, cfg.Uppercase);
 #pragma warning restore CS0618
+        }
+
+        [Fact]
+        public void ReusingFormatConfigBindsPositionalParametersOnEveryCall()
+        {
+            var config = FormatConfig.Builder().Params(new List<int> { 42 }).Build();
+
+            Assert.Equal("SELECT\n  42", SqlFormatter.Format("SELECT ?", config));
+            Assert.Equal("SELECT\n  42", SqlFormatter.Format("SELECT ?", config));
+        }
+
+        [Fact]
+        public void UppercasesSqlKeywordsUnderTurkishCulture()
+        {
+            var config = FormatConfig.Builder().Case(CaseTypes.UPPER).Build();
+            var previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+
+                var formatted = SqlFormatter.Format("select distinct x from t", config);
+
+                Assert.Equal("SELECT\n  DISTINCT x\nFROM\n  t", formatted);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
         }
     }
 }

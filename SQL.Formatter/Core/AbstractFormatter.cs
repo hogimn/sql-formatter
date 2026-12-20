@@ -12,10 +12,11 @@ namespace SQL.Formatter.Core
         private readonly FormatConfig _cfg;
         private readonly Indentation _indentation;
         private readonly InlineBlock _inlineBlock;
-        private readonly Params _parameters;
+        private Params _parameters;
         protected Token _previousReservedToken;
         private JSLikeList<Token> _tokens;
         private int _index;
+        private int _lineCommentEnd;
 
         private static readonly Regex s_whitespaceRegex = new Regex(@"\s+");
 
@@ -34,7 +35,6 @@ namespace SQL.Formatter.Core
             _cfg = cfg;
             _indentation = new Indentation(cfg.Indent);
             _inlineBlock = new InlineBlock(cfg.MaxColumnLength);
-            _parameters = cfg.Parameters;
             _previousReservedToken = null;
             _index = 0;
         }
@@ -58,12 +58,14 @@ namespace SQL.Formatter.Core
 
         internal string Format(string query, Tokenizer tokenizer)
         {
+            _parameters = _cfg.Parameters.ForFormatting();
             _tokens = (tokenizer ?? Tokenizer()).Tokenize(query);
             return GetFormattedQueryFromTokens(query.Length).Trim();
         }
 
         private string GetFormattedQueryFromTokens(int inputLength)
         {
+            _lineCommentEnd = 0;
             var formattedQuery = new StringBuilder(Math.Min(1024, Math.Max(16, inputLength)));
 
             var index = -1;
@@ -140,13 +142,28 @@ namespace SQL.Formatter.Core
         protected virtual void FormatLineComment(Token token, StringBuilder query)
         {
             query.Append(Show(token));
+            TrimEnd(query);
+            var commentEnd = query.Length;
             AddNewline(query);
+
+            // Protect the newline that ends the comment from later punctuation formatting.
+            if (query.Length > commentEnd && query[commentEnd] == '\n')
+            {
+                _lineCommentEnd = commentEnd + 1;
+            }
         }
 
         protected virtual void FormatBlockComment(Token token, StringBuilder query)
         {
             AddNewline(query);
-            query.Append(IndentComment(token.Value));
+            var comment = token.Value;
+            var previousIndent = token.LineIndentBefore;
+            if (previousIndent.Length > 0)
+            {
+                comment = comment.Replace("\n" + previousIndent, "\n");
+            }
+
+            query.Append(IndentComment(comment));
             AddNewline(query);
         }
 
@@ -291,7 +308,7 @@ namespace SQL.Formatter.Core
                     || token.Type == TokenTypes.OPEN_PAREN
                     || token.Type == TokenTypes.CLOSE_PAREN))
             {
-                return _cfg.Case == CaseTypes.UPPER ? token.Value.ToUpper() : token.Value.ToLower();
+                return _cfg.Case == CaseTypes.UPPER ? token.Value.ToUpperInvariant() : token.Value.ToLowerInvariant();
             }
 
             return token.Value;
@@ -299,7 +316,7 @@ namespace SQL.Formatter.Core
 
         protected virtual void AddNewline(StringBuilder query)
         {
-            TrimEnd(query);
+            TrimEnd(query, indentAfterLineComment: false);
             if (query.Length == 0 || query[query.Length - 1] != '\n')
             {
                 query.Append('\n');
@@ -310,9 +327,19 @@ namespace SQL.Formatter.Core
 
         protected void TrimEnd(StringBuilder sb)
         {
-            while (sb.Length > 0 && char.IsWhiteSpace(sb[sb.Length - 1]))
+            TrimEnd(sb, indentAfterLineComment: true);
+        }
+
+        private void TrimEnd(StringBuilder sb, bool indentAfterLineComment)
+        {
+            while (sb.Length > _lineCommentEnd && char.IsWhiteSpace(sb[sb.Length - 1]))
             {
                 sb.Length--;
+            }
+
+            if (indentAfterLineComment && _lineCommentEnd > 0 && sb.Length == _lineCommentEnd)
+            {
+                _indentation.AppendTo(sb);
             }
         }
 

@@ -109,5 +109,25 @@ namespace SQL.Formatter.Test
                 + "  aggregate(array(1, 2, 3), 0, (acc, x) -> acc + x, acc -> acc * 10);",
                 format);
         }
+
+        [Theory]
+        [InlineData("postgresql", "SELECT $2, $1, $2")]
+        [InlineData("duckdb", "SELECT $2, $1, $2")]
+        [InlineData("sqlite", "SELECT ?2, ?1, ?2")]
+        public void BindsNumberedParametersByIndex(string dialect, string sql)
+        {
+            var formatted = SqlFormatter.Of(dialect).Format(sql, new List<int> { 10, 20 });
+
+            Assert.Equal("SELECT\n  20,\n  10,\n  20", formatted);
+        }
+
+        [Fact]
+        public void SqliteBindsMixedParametersAndPreservesMissingValues()
+        {
+            var formatted = SqlFormatter.Of("sqlite")
+                .Format("SELECT ?2, ?, ?1, ?4", new List<int> { 10, 20, 30 });
+
+            Assert.Equal("SELECT\n  20,\n  30,\n  10,\n  ?4", formatted);
+        }
     }
 }

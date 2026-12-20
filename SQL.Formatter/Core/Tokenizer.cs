@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using SQL.Formatter.Core.Util;
@@ -9,7 +10,8 @@ namespace SQL.Formatter.Core
     public class Tokenizer
     {
         private static readonly Regex s_numberPattern = new Regex(
-            "^((-\\s*)?[0-9]+(\\.[0-9]+)?([eE]-?[0-9]+(\\.[0-9]+)?)?|0x[0-9a-fA-F]+|0b[01]+)\\b");
+            @"^(?:(?:-\s*)?[0-9]+\.(?:[eE]-?[0-9]+\b|(?![\w.]))|" +
+            @"((?:-\s*)?[0-9]+(?:\.[0-9]+)?(?:[eE]-?[0-9]+(?:\.[0-9]+)?)?|0x[0-9a-fA-F]+|0b[01]+)\b)");
         private static readonly Regex s_blockCommentPattern = new Regex("^(/\\*(?s).*?(?:\\*/|$))");
         private static readonly object s_regexCacheLock = new object();
         private static readonly Dictionary<string, Regex> s_regexCache = new Dictionary<string, Regex>();
@@ -52,7 +54,8 @@ namespace SQL.Formatter.Core
 
             _blockCommentPattern = s_blockCommentPattern;
             _lineCommentPattern = GetCachedRegex(
-                RegexUtil.CreateLineCommentRegex(new JSLikeList<string>(cfg.LineCommentTypes)));
+                RegexUtil.CreateLineCommentRegex(new JSLikeList<string>(cfg.LineCommentTypes),
+                    cfg.AllowCarriageReturnInLineComments));
 
             _reservedTopLevelPattern =
                 GetCachedRegex(
@@ -319,9 +322,41 @@ namespace SQL.Formatter.Core
             GetTokenOnFirstMatch(
                 input, offset, TokenTypes.OPERATOR, _operatorPattern, whitespaceStart, whitespaceLength);
 
-        private Token GetWordToken(string input, int offset, int whitespaceStart, int whitespaceLength) =>
-            GetTokenOnFirstMatch(
-                input, offset, TokenTypes.WORD, _wordPattern, whitespaceStart, whitespaceLength);
+        private Token GetWordToken(string input, int offset, int whitespaceStart, int whitespaceLength)
+        {
+            var end = offset + (GetMatchOnFirstMatch(input, offset, _wordPattern)?.Length ?? 0);
+            while (IsSupplementaryWordChar(input, end))
+            {
+                end += 2;
+                end += GetMatchOnFirstMatch(input, end, _wordPattern)?.Length ?? 0;
+            }
+
+            return end == offset ? null : new Token(TokenTypes.WORD, input.Substring(offset, end - offset),
+                input: input, wsStart: whitespaceStart, wsLen: whitespaceLength);
+        }
+
+        private static bool IsSupplementaryWordChar(string input, int offset)
+        {
+            if (offset >= input.Length - 1 || !char.IsSurrogatePair(input, offset))
+            {
+                return false;
+            }
+
+            switch (CharUnicodeInfo.GetUnicodeCategory(input, offset))
+            {
+                case UnicodeCategory.UppercaseLetter:
+                case UnicodeCategory.LowercaseLetter:
+                case UnicodeCategory.TitlecaseLetter:
+                case UnicodeCategory.ModifierLetter:
+                case UnicodeCategory.OtherLetter:
+                case UnicodeCategory.DecimalDigitNumber:
+                case UnicodeCategory.NonSpacingMark:
+                case UnicodeCategory.ConnectorPunctuation:
+                    return true;
+                default:
+                    return false;
+            }
+        }
 
         private static Token GetTokenOnFirstMatch(
             string input,
@@ -340,6 +375,15 @@ namespace SQL.Formatter.Core
 
             if (match != null)
             {
+                var end = offset + match.Length;
+                if (match.Length > 0 && char.IsLetterOrDigit(input[end - 1])
+                    && IsSupplementaryWordChar(input, end)
+                    && type != TokenTypes.STRING && type != TokenTypes.LINE_COMMENT
+                    && type != TokenTypes.BLOCK_COMMENT && type != TokenTypes.OPERATOR)
+                {
+                    return null;
+                }
+
                 return new Token(type, match.Value, input: input, wsStart: whitespaceStart, wsLen: whitespaceLength);
             }
 

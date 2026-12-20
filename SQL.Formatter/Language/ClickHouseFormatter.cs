@@ -242,6 +242,7 @@ namespace SQL.Formatter.Language
                 .OpenParens(new List<string> { "(", "CASE", "[", "{" })
                 .CloseParens(new List<string> { ")", "END", "]", "}" })
                 .LineCommentTypes(new List<string> { "#", "--" })
+                .LineCommentsAllowCarriageReturn(true)
                 .Operators(new List<string>
                 {
                     "%", "||", "?", ":", "==", "<=>", "->",

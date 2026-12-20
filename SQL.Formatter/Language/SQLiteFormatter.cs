@@ -67,6 +67,7 @@ namespace SQL.Formatter.Language
                 .IndexedPlaceholderTypes(new List<string> { "?" })
                 .NamedPlaceholderTypes(new List<string> { ":", "@", "$" })
                 .LineCommentTypes(new List<string> { "--" })
+                .LineCommentsAllowCarriageReturn(true)
                 .Operators(new List<string>
                 {
                     "%", "~", "&", "|", "<<", ">>", "==", "->", "->>", "||",

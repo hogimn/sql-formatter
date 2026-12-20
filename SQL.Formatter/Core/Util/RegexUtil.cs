@@ -21,14 +21,20 @@ namespace SQL.Formatter.Core.Util
 
         public static string CreateOperatorRegex(JSLikeList<string> multiLetterOperators)
         {
-            return string.Format("^({0}|.)",
+            return string.Format(@"^({0}|[\uD800-\uDBFF][\uDC00-\uDFFF]|.)",
                 string.Join("|", Utils.SortByLengthDesc(multiLetterOperators).Map(EscapeRegExp).ToList()));
         }
 
         public static string CreateLineCommentRegex(JSLikeList<string> lineCommentTypes)
         {
-            return string.Format("^((?:{0}).*?)(?:\r\n|\r|\n|$)",
-                string.Join("|", lineCommentTypes.Map(EscapeRegExp).ToList()));
+            return CreateLineCommentRegex(lineCommentTypes, allowCarriageReturn: false);
+        }
+
+        internal static string CreateLineCommentRegex(JSLikeList<string> lineCommentTypes, bool allowCarriageReturn)
+        {
+            var terminator = allowCarriageReturn ? @"\r?\n|\z" : @"\r\n|\r|\n|\z";
+            return string.Format("^((?:{0}).*?)(?:{1})",
+                string.Join("|", lineCommentTypes.Map(EscapeRegExp).ToList()), terminator);
         }
 
         public static string CreateReservedWordRegex(JSLikeList<string> reservedWords)

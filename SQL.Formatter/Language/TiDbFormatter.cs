@@ -109,6 +109,7 @@ namespace SQL.Formatter.Language
                 .IndexedPlaceholderTypes(new List<string> { "?" })
                 .SpecialWordChars(new List<string> { "$" })
                 .LineCommentTypes(new List<string> { "--", "#" })
+                .LineCommentsAllowCarriageReturn(true)
                 .Operators(new List<string>
                 {
                     "%", ":=", "&", "|", "^", "~", "<<", ">>", "<=>", "->", "->>", "&&", "||", "!", "*.*",

@@ -7,6 +7,7 @@ namespace SQL.Formatter.Core
     public class DialectConfig
     {
         public readonly List<string> LineCommentTypes;
+        internal readonly bool AllowCarriageReturnInLineComments;
         public readonly List<string> ReservedTopLevelWords;
         public readonly List<string> ReservedTopLevelWordsNoIndent;
         public readonly List<string> ReservedNewlineWords;
@@ -21,6 +22,7 @@ namespace SQL.Formatter.Core
 
         private DialectConfig(
             List<string> lineCommentTypes,
+            bool allowCarriageReturnInLineComments,
             List<string> reservedTopLevelWords,
             List<string> reservedTopLevelWordsNoIndent,
             List<string> reservedNewlineWords,
@@ -34,6 +36,7 @@ namespace SQL.Formatter.Core
             List<string> operators)
         {
             LineCommentTypes = Utils.NullToEmpty(lineCommentTypes);
+            AllowCarriageReturnInLineComments = allowCarriageReturnInLineComments;
             ReservedTopLevelWords = Utils.NullToEmpty(reservedTopLevelWords);
             ReservedTopLevelWordsNoIndent = Utils.NullToEmpty(reservedTopLevelWordsNoIndent);
             ReservedNewlineWords = Utils.NullToEmpty(reservedNewlineWords);
@@ -278,6 +281,7 @@ namespace SQL.Formatter.Core
         {
             return Builder()
                 .LineCommentTypes(LineCommentTypes)
+                .LineCommentsAllowCarriageReturn(AllowCarriageReturnInLineComments)
                 .ReservedTopLevelWords(ReservedTopLevelWords)
                 .ReservedTopLevelWordsNoIndent(ReservedTopLevelWordsNoIndent)
                 .ReservedNewlineWords(ReservedNewlineWords)
@@ -299,6 +303,7 @@ namespace SQL.Formatter.Core
         public class DialectConfigBuilder
         {
             private List<string> lineCommentTypes;
+            private bool _allowCarriageReturnInLineComments;
             private List<string> reservedTopLevelWords;
             private List<string> reservedTopLevelWordsNoIndent;
             private List<string> reservedNewlineWords;
@@ -314,6 +319,12 @@ namespace SQL.Formatter.Core
             public DialectConfigBuilder LineCommentTypes(List<string> lineCommentTypes)
             {
                 this.lineCommentTypes = lineCommentTypes;
+                return this;
+            }
+
+            internal DialectConfigBuilder LineCommentsAllowCarriageReturn(bool allow)
+            {
+                _allowCarriageReturnInLineComments = allow;
                 return this;
             }
 
@@ -387,6 +398,7 @@ namespace SQL.Formatter.Core
             {
                 return new DialectConfig(
                     lineCommentTypes,
+                    _allowCarriageReturnInLineComments,
                     reservedTopLevelWords,
                     reservedTopLevelWordsNoIndent,
                     reservedNewlineWords,

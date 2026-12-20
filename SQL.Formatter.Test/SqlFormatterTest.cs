@@ -6,6 +6,16 @@ namespace SQL.Formatter.Test
 {
     public class SqlFormatterTest
     {
+        [Theory]
+        [InlineData("SELECT 1. AS x, 3.", "SELECT\n  1. AS x,\n  3.")]
+        [InlineData("SELECT '𝓪' AS 𝓪", "SELECT\n  '𝓪' AS 𝓪")]
+        [InlineData("SELECT t.select𝓪x FROM t", "SELECT\n  t.select𝓪x\nFROM\n  t")]
+        [InlineData("SELECT 1 AS select𝓪x", "SELECT\n  1 AS select𝓪x")]
+        public void SqlitePreservesNumericLiteralsAndUnicodeIdentifiers(string sql, string expected)
+        {
+            Assert.Equal(expected, SqlFormatter.Of("sqlite").Format(sql));
+        }
+
         [Fact]
         public void Simple()
         {

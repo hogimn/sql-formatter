@@ -571,6 +571,7 @@ namespace SQL.Formatter.Language
                 .IndexedPlaceholderTypes(new List<string> { "?" })
                 .NamedPlaceholderTypes(new List<string> { ":" })
                 .LineCommentTypes(new List<string> { "--" })
+                .LineCommentsAllowCarriageReturn(true)
                 .SpecialWordChars(new List<string> { "#", "@" })
                 .Operators(new List<string> { "**", "!=", "!>", "!>", "||" })
                 .Build();

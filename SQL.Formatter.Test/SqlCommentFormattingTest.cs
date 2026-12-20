@@ -4,6 +4,40 @@ namespace SQL.Formatter.Test
 {
     public class SqlCommentFormattingTest
     {
+        [Theory]
+        [InlineData("sqlite")]
+        [InlineData("plsql")]
+        [InlineData("db2")]
+        [InlineData("sql")]
+        [InlineData("mysql")]
+        [InlineData("mariadb")]
+        [InlineData("tidb")]
+        [InlineData("clickhouse")]
+        public void PreservesCarriageReturnInsideLineComment(string dialect)
+        {
+            var formatter = SqlFormatter.Of(dialect);
+
+            Assert.Equal("SELECT\n  1 -- comment\r, 2", formatter.Format("SELECT 1 -- comment\r, 2"));
+            Assert.Equal("SELECT\n  1 -- comment\n  ,\n  2", formatter.Format("SELECT 1 -- comment\r\n, 2"));
+        }
+
+        [Theory]
+        [InlineData("postgresql")]
+        [InlineData("duckdb")]
+        [InlineData("db2i")]
+        [InlineData("tsql")]
+        [InlineData("trino")]
+        [InlineData("spark")]
+        [InlineData("hive")]
+        [InlineData("bigquery")]
+        [InlineData("n1ql")]
+        public void EndsLineCommentAtStandaloneCarriageReturn(string dialect)
+        {
+            var formatter = SqlFormatter.Of(dialect);
+
+            Assert.Equal("SELECT\n  1 -- comment\n  ,\n  2", formatter.Format("SELECT 1 -- comment\r, 2"));
+        }
+
         [Fact]
         public void FormattingTwicePreservesMultilineBlockCommentIndentation()
         {
